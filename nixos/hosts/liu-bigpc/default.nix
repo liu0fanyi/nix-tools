@@ -1,5 +1,39 @@
 { lib, pkgs, inputs, ... }:
 
+let
+  checkDiskSpace = pkgs.writeShellScript "check-disk-space" ''
+    set -euo pipefail
+    mode=$1
+    mountpoint=$2
+    threshold=$3
+    available=$(${pkgs.coreutils}/bin/df --output=avail -B1 -- "$mountpoint" | ${pkgs.coreutils}/bin/tail -n 1)
+    availableGiB=$((available / 1073741824))
+    if [[ "$mode" == check ]]; then
+      printf '%s: %s GiB available (threshold %s GiB)\n' "$mountpoint" "$availableGiB" "$threshold"
+      ((availableGiB >= threshold))
+      exit
+    fi
+    exec ${pkgs.libnotify}/bin/notify-send --app-name=Monit --urgency=critical \
+      "磁盘空间不足" "$mountpoint 还剩 $availableGiB GiB，告警阈值为 $threshold GiB。"
+  '';
+  diskMonitorConfig = pkgs.writeText "disk-space-alert.monitrc" ''
+    set daemon 60
+
+    check program nix with path "${checkDiskSpace} check /nix 50"
+      if status != 0 then exec "${checkDiskSpace} notify /nix 50" repeat every 60 cycles
+
+    check program data with path "${checkDiskSpace} check /data 35"
+      if status != 0 then exec "${checkDiskSpace} notify /data 35" repeat every 60 cycles
+  '';
+  runDiskMonitor = pkgs.writeShellScript "run-disk-space-alert" ''
+    set -euo pipefail
+    config="$RUNTIME_DIRECTORY/monitrc"
+    ${pkgs.coreutils}/bin/install -m 0600 ${diskMonitorConfig} "$config"
+    printf '\nset idfile "%s/id"\n' "$RUNTIME_DIRECTORY" >> "$config"
+    exec ${pkgs.monit}/bin/monit -I -c "$config" \
+      -p "$RUNTIME_DIRECTORY/monit.pid" -s "$RUNTIME_DIRECTORY/state"
+  '';
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -12,6 +46,22 @@
   ];
 
   networking.hostName = "liu-bigpc";
+
+  home-manager.users.liou = {
+    services.mako.settings."app-name=Monit".default-timeout = 0;
+    systemd.user.services.disk-space-alert = {
+      Unit.Description = "Monit disk space alerts for /nix and /data";
+      Service = {
+        ExecStart = "${runDiskMonitor}";
+        Environment = "DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus";
+        RuntimeDirectory = "disk-space-alert";
+        RuntimeDirectoryMode = "0700";
+        Restart = "on-failure";
+        RestartSec = "10s";
+      };
+      Install.WantedBy = [ "default.target" ];
+    };
+  };
 
   # aMule peer traffic. Its EC and web management interfaces stay disabled.
   networking.firewall.allowedTCPPorts = [ 4662 ];
