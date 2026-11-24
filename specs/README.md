@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [工作站已启用 Monit 磁盘空间告警，监控系统盘与 `/data`，已验证真实桌面通知。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
 - [Tag Browser 的滚动日志已捕获主进程内存峰值；新增按类别记录与 RSS 突变触发，实机隔离采样和完整系统构建通过，待用户应用。](010-host-configuration/tasks.md#tag-browser-cpu-滚动采样tc2026-11-20)
 - [缺少单个登记来源时其余工程仍可同步，Trime 旧摘要保留，已补同步三份工程总纲。](001-spec-driven-workflow/tasks.md#缺失来源的同步隔离)
@@ -40,12 +41,12 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-11-24 · Warn when the workstation is low on disk space · `7e906e9`
+- 2026-11-24 · Pin verified Knowledge Cards 0.1.24 for the PC · `39820d8`
+- 2026-11-23 · Refresh the Knowledge Cards desktop release overview · `b56cd49`
 - 2026-11-23 · Pin verified Knowledge Cards 0.1.23 for the PC · `3e614ae`
 - 2026-11-23 · Capture Tag Browser memory spikes in rolling logs · `334c6b6`
 - 2026-11-23 · Pin verified Knowledge Cards 0.1.22 for the PC · `5e77e8e`
 - 2026-11-23 · Refresh the desktop release overview · `11f9c47`
 - 2026-11-23 · Pin verified Knowledge Cards 0.1.21 for the PC · `aa11ded`
-- 2026-11-23 · Refresh the desktop release overview · `70ceedd`
-- 2026-11-23 · Pin verified Knowledge Cards 0.1.19 for the PC · `eef1755`
-- 2026-11-22 · Pin verified Knowledge Cards 0.1.18 for the PC · `d1d0b92`
 <!-- recent-commits:end -->
