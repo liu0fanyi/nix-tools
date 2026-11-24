@@ -1268,4 +1268,4 @@ Nix 属性名为 zlib-cli，运行命令为 zlib；不替换压缩库 pkgs.zlib�
 
 - [x] 在 `liu-bigpc` 接入 Monit，每分钟检查 `/nix` 所在系统盘与 `/data`，阈值分别为 50 GiB 和 35 GiB。空间不足时发出 Mako 桌面告警，持续不足时每小时提醒。
 - [x] 持久启用用户服务并热重载 Mako 的常驻规则。实机核对 `/nix` 与 `/data` 均触发真实低空间通知，通知保留至手动关闭。
-- [ ] 验证完整 NixOS 和 Home Manager 构建，核对告警单元和 Mako 常驻规则。
+- [ ] 在系统盘空间稳定后完成 NixOS 和 Home Manager 构建，核对告警单元和 Mako 常驻规则。系统盘再次降至 0 GiB 时中止了本轮完整构建。告警单元与 Mako 配置已单独构建、启用并实机验证。

@@ -1,7 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
-- [工作站已启用 Monit 磁盘空间告警，监控系统盘与 `/data`，已验证真实桌面通知。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
+- [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
 - [Tag Browser 的滚动日志已捕获主进程内存峰值；新增按类别记录与 RSS 突变触发，实机隔离采样和完整系统构建通过，待用户应用。](010-host-configuration/tasks.md#tag-browser-cpu-滚动采样tc2026-11-20)
 - [缺少单个登记来源时其余工程仍可同步，Trime 旧摘要保留，已补同步三份工程总纲。](001-spec-driven-workflow/tasks.md#缺失来源的同步隔离)
