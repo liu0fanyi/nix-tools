@@ -41,6 +41,7 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-11-26 · Pin Knowledge Cards 0.1.25 and restore its runtime from trusted caches · `89a5514`
 - 2026-11-24 · Warn when the workstation is low on disk space · `7e906e9`
 - 2026-11-24 · Pin verified Knowledge Cards 0.1.24 for the PC · `39820d8`
 - 2026-11-23 · Refresh the Knowledge Cards desktop release overview · `b56cd49`
@@ -48,5 +49,4 @@
 - 2026-11-23 · Capture Tag Browser memory spikes in rolling logs · `334c6b6`
 - 2026-11-23 · Pin verified Knowledge Cards 0.1.22 for the PC · `5e77e8e`
 - 2026-11-23 · Refresh the desktop release overview · `11f9c47`
-- 2026-11-23 · Pin verified Knowledge Cards 0.1.21 for the PC · `aa11ded`
 <!-- recent-commits:end -->
