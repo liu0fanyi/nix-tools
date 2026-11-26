@@ -42,6 +42,7 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-11-26 · Pin Knowledge Cards 0.1.27 for the PC · `bd78347`
 - 2026-11-26 · update clipboard-sync to 1f74f687f568 · `3b66cbc`
 - 2026-11-26 · Pin Knowledge Cards 0.1.26 for the PC · `ca7edeb`
 - 2026-11-26 · Pin Knowledge Cards 0.1.25 and restore its runtime from trusted caches · `89a5514`
@@ -49,5 +50,4 @@
 - 2026-11-24 · Pin verified Knowledge Cards 0.1.24 for the PC · `39820d8`
 - 2026-11-23 · Refresh the Knowledge Cards desktop release overview · `b56cd49`
 - 2026-11-23 · Pin verified Knowledge Cards 0.1.23 for the PC · `3e614ae`
-- 2026-11-23 · Capture Tag Browser memory spikes in rolling logs · `334c6b6`
 <!-- recent-commits:end -->
