@@ -1,7 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
-- [Clip 桌面版源码已改为接收确认后准备文件和目录，增加 5 GiB 临时盘保留目标。Linux 测试和 Windows 交叉检查通过。本机服务仍停止，修复待安装。](006-clipboard-reliability/tasks.md#桌面文件按需准备2026-11-26)
+- [Clip 修复版已在工作站运行。实测复制 12.25 GiB 目录并成功广播，45.1 秒无接收连接时，进程实际磁盘读取 1.28 MiB、写入 0 B，发送暂存 0 B。](006-clipboard-reliability/tasks.md#工作站安装及大目录实测2026-11-26)
 - [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
 - [Tag Browser 的滚动日志已捕获主进程内存峰值；新增按类别记录与 RSS 突变触发，实机隔离采样和完整系统构建通过，待用户应用。](010-host-configuration/tasks.md#tag-browser-cpu-滚动采样tc2026-11-20)
