@@ -4,11 +4,16 @@
 let
   cfg = config.services.tag-native-stack;
   mappings = import (tagAllSource + "/nix/workspace-mounts.nix") { inherit lib; inherit (cfg) workspace; mounts = cfg.workspaceMounts; recursive = cfg.workspaceMountsRecursive; };
+  gatewayEnabled = !cfg.irohOnly;
+  stackUnits = [ "tag-all-core.service" "tag-native-files.service" ]
+    ++ lib.optional gatewayEnabled "tag-native-workspace.service"
+    ++ lib.optional (cfg.toolRuntime != null) "tag-all-tools.service";
 in {
   imports = [ (tagAllSource + "/nix/home-manager-core.nix") ./native-workspace.nix ];
   options.services.tag-native-stack = {
     enable = lib.mkEnableOption "authenticated native core and file workspace trial";
     applicationEntry = lib.mkEnableOption "application-owned PC HTTP entry (candidate only)";
+    irohOnly = lib.mkEnableOption "application-owned PC entry without the legacy peer gateway";
     entryConfigurationFile = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; };
     peerSocket = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; };
     package = lib.mkOption { type = lib.types.package; };
@@ -47,7 +52,7 @@ in {
     };
     services.tag-native-workspace = {
       enable = true;
-      inherit (cfg) frontendRoot workspace authFile corePort gatewayPort localAuthentication applicationEntry peerSocket;
+      inherit (cfg) frontendRoot workspace authFile corePort gatewayPort localAuthentication applicationEntry peerSocket irohOnly;
       peer = cfg.peer;
       administratorEnvironmentFile = cfg.environmentFile;
       workspaceBindPaths = mappings.paths;
@@ -56,8 +61,8 @@ in {
     systemd.user.targets.tag-native-stack = {
       Unit = {
         Description = "Native private workspace services";
-        Wants = [ "tag-all-core.service" "tag-native-files.service" "tag-native-workspace.service" ] ++ lib.optional (cfg.toolRuntime != null) "tag-all-tools.service";
-        Upholds = [ "tag-all-core.service" "tag-native-files.service" "tag-native-workspace.service" ] ++ lib.optional (cfg.toolRuntime != null) "tag-all-tools.service";
+        Wants = stackUnits;
+        Upholds = stackUnits;
       };
       Install.WantedBy = [ "default.target" ];
     };
@@ -71,7 +76,7 @@ in {
     };
     systemd.user.services.tag-all-tools = lib.mkIf (cfg.toolRuntime != null) { Unit.PartOf = [ "tag-native-stack.target" ]; };
     systemd.user.services.tag-native-files.Unit.PartOf = [ "tag-native-stack.target" ];
-    systemd.user.services.tag-native-workspace = {
+    systemd.user.services.tag-native-workspace = lib.mkIf gatewayEnabled {
       Unit = {
         PartOf = [ "tag-native-stack.target" ];
         # Keep the authenticated gateway available while BindsTo restarts core

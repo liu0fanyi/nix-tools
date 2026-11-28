@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 import stat
 import tomllib
-from application_nuc_ingress import candidate_ingress, candidate_profile, candidate_readonly_transport
+from application_nuc_ingress import candidate_ingress, candidate_readonly_transport
 
 ROOTS={'pc':'/home/liou/.local/share/tag-all/pc-native','nuc':'/home/liou/.local/share/tag-all/nuc-native'}
 KEEP={'caddy','authelia','readonly-gateway','ddns-go'}
@@ -119,6 +119,25 @@ def application_compose(merged,root=ROOTS['nuc']):
     for name in {'authelia','ddns-go'}:
         if services[name]!=merged['services'][name]:raise ValueError('Unowned service changed')
     return result
+
+
+def nuc_release_configuration(merged, original_caddy, original_readonly, instance, *, iroh_node=None, private_entry=None):
+    """Prepare the gateway and retained services together for one transport mode."""
+    iroh_only = iroh_node is not None
+    if iroh_only:
+        pairing = iroh_node.get('pairing', {})
+        if pairing.get('enabled') is not True or not isinstance(pairing.get('lan_candidate'), dict):
+            raise ValueError('Iroh-only gateway requires an explicitly enabled Iroh node')
+        socket = ROOTS['nuc'] + '/sockets/private-peer.sock'
+        if private_entry is None or private_entry.get('peer_devices') is not True or private_entry.get('peer_socket') != socket:
+            raise ValueError('Iroh-only gateway requires the fixed private device API socket')
+    caddy, contract = candidate_ingress(original_caddy, instance, iroh_only=iroh_only)
+    return {
+        'application-compose.json': json.dumps(application_compose(merged), sort_keys=True, indent=2) + '\n',
+        'Caddyfile': caddy,
+        'haproxy.readonly.cfg': candidate_readonly_transport(original_readonly),
+    }, contract
+
 
 def manifest(pc,nuc,rollback_pc,rollback_nuc,product_proof):
     packages={}

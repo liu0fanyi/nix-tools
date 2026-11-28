@@ -1,4 +1,5 @@
 import copy
+import json
 from pathlib import Path
 import sys
 import tomllib
@@ -6,6 +7,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import application_nuc_ingress as entry
+from application_entry_release import KEEP, REMOVED, ROOTS, nuc_release_configuration
 
 class EntryTests(unittest.TestCase):
     def setUp(self):
@@ -58,6 +60,34 @@ class EntryTests(unittest.TestCase):
         self.assertIn('respond "Upgrade the connecting Tag Browser or Tag All device to Iroh." 410', private)
         for proof in entry.PEER_PROOF:
             self.assertIn('header_up -' + proof, private)
+
+    def test_iroh_release_configuration_keeps_web_and_removes_legacy_discovery(self):
+        services = {name: {'image': 'sha256:' + 'a' * 64} for name in KEEP | REMOVED}
+        services['caddy'].update(
+            depends_on=['tag-server', 'authelia'],
+            ports=[{'target': port} for port in (5006, 5009)],
+            volumes=[{'type': 'bind', 'source': '/tmp/test' + path, 'target': path}
+                     for path in ('/etc/caddy/Caddyfile', '/data/caddy', '/config/caddy',
+                                  '/run/secrets/tag-peer-admin.env')])
+        services['readonly-gateway']['ports'] = [{'target': 5008}]
+        original = {'services': services}
+        readonly = (ROOT / 'deploy/haproxy.readonly.cfg').read_text()
+        node = {'pairing': {'enabled': True, 'lan_candidate': {'bind': '192.168.1.12:15443', 'interface': 'fixture'}}}
+        private_entry = {'peer_devices': True, 'peer_socket': ROOTS['nuc'] + '/sockets/private-peer.sock'}
+        release, contract = nuc_release_configuration(original, self.original, readonly, self.config,
+                                                       iroh_node=node, private_entry=private_entry)
+        previous, _ = nuc_release_configuration(original, self.original, readonly, self.config)
+        self.assertEqual(set(json.loads(release['application-compose.json'])['services']), KEEP)
+        self.assertEqual(release['application-compose.json'], previous['application-compose.json'])
+        self.assertEqual(release['haproxy.readonly.cfg'], previous['haproxy.readonly.cfg'])
+        self.assertEqual(contract['external_socket_roles'], ['private-web', 'private-device-api', 'readonly-web'])
+        self.assertNotIn('@mobile_signed_write', release['Caddyfile'])
+        self.assertIn('@mobile_signed_write', previous['Caddyfile'])
+        self.assertEqual(set(original['services']), KEEP | REMOVED)
+        for candidate, config in (({}, private_entry), (node, {}), (node, private_entry | {'peer_devices': False})):
+            with self.assertRaises(ValueError):
+                nuc_release_configuration(original, self.original, readonly, self.config,
+                                          iroh_node=candidate, private_entry=config)
 
     def test_lan_pairing_patch_preserves_installed_auth_and_other_sites(self):
         # Recreate the installed pre-mobile native candidate, without credentials.

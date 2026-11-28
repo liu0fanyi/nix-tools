@@ -50,6 +50,30 @@ class StartupGuard(unittest.TestCase):
         self.container_mode()
         with self.assertRaises(ValueError): validate('native', self.fixture.dest, self.records)
 
+    def test_iroh_only_checks_configuration_and_stops_discovery_before_start(self):
+        root = self.fixture.dest
+        entry = root / 'config/application-entry.toml'
+        entry.write_text('peer_write_delegation=true\n')
+        entry.chmod(0o600)
+        with self.assertRaises(ValueError):
+            validate('native', root, self.records, iroh_only=True)
+        node = root / 'config/node.toml'
+        node.write_text('[pairing]\nenabled=true\n[pairing.lan_candidate]\n'
+                        'bind="0.0.0.0:15443"\ninterface="fixture"\nadvertise=true\n')
+        validate('native', root, self.records, iroh_only=True)
+        active = copy.deepcopy(self.records)
+        active['dufs-plus-pc_peer-discovery_1']['State']['Running'] = True
+        with self.assertRaises(ValueError):
+            validate('native', root, active, iroh_only=True)
+        entry.write_text('peer_socket="/tmp/fixture-peer.sock"\n')
+        with self.assertRaises(ValueError):
+            validate('native', root, self.records, iroh_only=True)
+        self.container_mode()
+        absent = self.units | {'tag-native-workspace.service': 'unknown'}
+        validate('container', root, self.records, absent, iroh_only=True)
+        with self.assertRaises(ValueError):
+            validate('container', root, self.records, absent)
+
     def test_container_requires_all_native_units_stopped(self):
         self.container_mode()
         validate('container', self.fixture.dest, self.records, self.units)

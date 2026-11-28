@@ -2,8 +2,8 @@
 """E3.d immutable inventory, real Compose config and serial old/new state rehearsal."""
 import copy,hashlib,json,os,shlex,shutil,socket,subprocess,sys,tempfile,time,tomllib,urllib.request,urllib.error
 from pathlib import Path
-from application_entry_release import manifest,prepare_synthetic_configuration,application_compose,handover_plan,digest,rebind_startup_control,RUNTIME,inventory_fingerprint
-from application_nuc_ingress import render,candidate_ingress,candidate_readonly_transport
+from application_entry_release import manifest,prepare_synthetic_configuration,nuc_release_configuration,handover_plan,digest,rebind_startup_control,RUNTIME,inventory_fingerprint
+from application_nuc_ingress import render
 ROOT=Path(__file__).resolve().parents[1]
 TAG=Path(sys.argv[1]).resolve();OUT=TAG/'.devenv'
 sys.path.insert(0,'/nix/store/iw39pw567acajnaf1iywnwz6fwcb6cxg-python3.14-pyyaml-6.0.3/lib/python3.14/site-packages')
@@ -91,8 +91,10 @@ try:
  argv=[PROVIDER,'--env-file',str(env)]
  for name in files:argv+=['-f',str(runtime/name)]
  merged=canonical_provider_model(yaml.safe_load(call(argv+['config'],runtime)),runtime)
- transformed=application_compose(merged)
- out=root/'application-compose.json';out.write_text(json.dumps(transformed));out.chmod(0o600)
+ caddy_original=render.render_caddy(config,('synthetic',source.read_text().split()[1]))
+ readonly_original=(ROOT/'deploy/haproxy.readonly.cfg').read_text()
+ staged,_=nuc_release_configuration(merged,caddy_original,readonly_original,config)
+ out=root/'application-compose.json';out.write_text(staged['application-compose.json']);out.chmod(0o600)
  final=canonical_provider_model(yaml.safe_load(call([PROVIDER,'-f',str(out),'config'],runtime)),runtime)
  assert set(final['services'])=={'caddy','authelia','readonly-gateway','ddns-go'}
  assert {int(p['target']) for p in final['services']['caddy']['ports']}=={5009}
@@ -105,10 +107,9 @@ try:
  release['compose_model_sha256']=digest(out)
  release['compose_model_scope']='Synthetic staging paths only; production model must be rendered and fingerprinted in E5'
  release['compose_provider']=str(Path(PROVIDER).resolve())
- release['haproxy_candidate_sha256']=hashlib.sha256(candidate_readonly_transport((ROOT/'deploy/haproxy.readonly.cfg').read_text()).encode()).hexdigest()
+ release['haproxy_candidate_sha256']=hashlib.sha256(staged['haproxy.readonly.cfg'].encode()).hexdigest()
  cases.append('actual_provider_full_merged_compose_no_old_writers_admin_environment_or_port_conflict')
- caddy_original=render.render_caddy(config,('synthetic',source.read_text().split()[1]))
- caddy_candidate,_=candidate_ingress(caddy_original,config)
+ caddy_candidate=staged['Caddyfile']
  reviewed={RUNTIME+'/application-compose.json':digest(out),RUNTIME+'/Caddyfile':hashlib.sha256(caddy_candidate.encode()).hexdigest()}
  for role in ['private','readonly']:
   for name in ['application-entry.toml','basic.entries']:

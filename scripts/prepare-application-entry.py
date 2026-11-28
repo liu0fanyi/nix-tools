@@ -13,8 +13,7 @@ import tempfile
 import tomllib
 import uuid
 from application_entry_provider import compatible_readonly_source
-from application_entry_release import application_compose, rebind_startup_control, digest, ROOTS, RUNTIME
-from application_nuc_ingress import candidate_ingress, candidate_readonly_transport
+from application_entry_release import nuc_release_configuration, rebind_startup_control, digest, ROOTS, RUNTIME
 from native_nuc_ingress import adapt_ingress
 from native_nuc_bundle import normalize_closure
 
@@ -119,17 +118,13 @@ print(json.dumps({'control':control,'control_sha256':hashlib.sha256((runtime/'na
     sys.path.insert(0,sys_path)
     import yaml
     model=normalize(yaml.safe_load(live['merged']))
-    candidate_model=application_compose(model)
     decode=lambda p:base64.b64decode(live['files'][p]).decode()
     original=decode(ROOTS['nuc']+'/backup/Caddyfile')
     assert adapt_ingress(original)[0]==decode(RUNTIME+'/Caddyfile'),'Current ingress changed beyond frozen migration'
     config=tomllib.loads((ROOT/'deploy/instances/home.toml').read_text())
-    caddy,contract=candidate_ingress(original,config)
-    transport=candidate_readonly_transport(decode(RUNTIME+'/haproxy.readonly.cfg'))
+    contents,contract=nuc_release_configuration(model,original,decode(RUNTIME+'/haproxy.readonly.cfg'),config)
     auth=decode('/home/liou/.config/dufs-plus/secrets/caddy_lan_basic_auth').strip()+'\n'
     assert re.fullmatch(r'[A-Za-z0-9_.-]+\s+\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}\n',auth)
-    contents={'application-compose.json':json.dumps(candidate_model,sort_keys=True,indent=2)+'\n',
-              'Caddyfile':caddy,'haproxy.readonly.cfg':transport}
     reviewed={RUNTIME+'/'+name:hashlib.sha256(value.encode()).hexdigest() for name,value in contents.items()}
     for role in ['private','readonly']:
         for name,value in [('application-entry.toml',(Path(candidate)/(role+'-entry.toml')).read_text()),('basic.entries',auth)]:

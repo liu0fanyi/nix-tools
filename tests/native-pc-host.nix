@@ -1,4 +1,4 @@
-{ infrastructure, tagAll, dufsPlus, hostSource ? "/home/liou/nix-tools", processing ? false, applicationEntry ? false }:
+{ infrastructure, tagAll, dufsPlus, hostSource ? "/home/liou/nix-tools", processing ? false, applicationEntry ? false, irohOnly ? false }:
 let
   host = builtins.getFlake hostSource;
   native = builtins.fromJSON (builtins.readFile (tagAll + "/.devenv/native-core-results.json"));
@@ -24,7 +24,7 @@ let
     modules = [ (import (infrastructure + "/nixos/modules/native-pc-candidate.nix") {
       tagAllSource = tagAll;
       corePackage = builtins.storePath selectedPackage;
-      inherit processingContainers toolRuntime applicationEntry;
+      inherit processingContainers toolRuntime applicationEntry irohOnly;
       frontendRoot = builtins.path { path = dufsPlus + "/dist"; name = "dufs-plus-native-frontend"; };
     }) ];
   };
@@ -38,11 +38,10 @@ in {
   processingSelection = processingContainers;
   toolRuntimeSelection = toolRuntime;
   services = candidate.config.home-manager.users.liou.systemd.user.services;
-  entryConfiguration = if applicationEntry then {
+  entryConfiguration = if applicationEntry then host.inputs.nixpkgs.lib.optionalAttrs (!irohOnly) {
     peer_socket = "/home/liou/.local/share/tag-all/pc-native/sockets/peer.sock";
     peer_authorities = [ "liu-bigpc.local:5009" ];
-    peer_write_delegation = true;
-  } else null;
+  } // { peer_write_delegation = true; } else null;
   gateway = let cfg = candidate.config.home-manager.users.liou.services.tag-native-workspace; in
     import (infrastructure + "/packages/native-workspace.nix") {
       pkgs = host.inputs.nixpkgs.legacyPackages.x86_64-linux;

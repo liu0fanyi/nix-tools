@@ -15,6 +15,7 @@ in {
   options.services.tag-native-workspace = {
     enable = lib.mkEnableOption "isolated authenticated native workspace gateway";
     applicationEntry = lib.mkEnableOption "application-owned HTTP with Caddy private TLS only";
+    irohOnly = lib.mkEnableOption "application-owned HTTP without a legacy peer gateway";
     peerSocket = lib.mkOption { type = lib.types.nullOr lib.types.str; default = null; };
     frontendRoot = lib.mkOption { type = lib.types.path; description = "Previously built dufs-plus dist, immutable in production."; };
     workspace = lib.mkOption { type = lib.types.str; description = "Explicit existing workspace, matching native core."; };
@@ -44,7 +45,7 @@ in {
     privateKeyFile = lib.mkOption { type = lib.types.str; default = ""; };
   };
   config = lib.mkIf cfg.enable {
-    assertions = lib.optionals cfg.applicationEntry [
+    assertions = lib.optionals (cfg.applicationEntry && !cfg.irohOnly) [
       { assertion = cfg.peer.enable && cfg.peerSocket != null;
         message = "TLS-only gateway requires an explicit private peer socket."; }
       { assertion = cfg.peerSocket != null && lib.hasPrefix "/" cfg.peerSocket
@@ -55,6 +56,9 @@ in {
           && !(lib.hasPrefix (cfg.workspace + "/") cfg.peerSocket)
           && !(lib.any (c: lib.hasInfix c cfg.peerSocket) [ "\n" "\r" "\"" "\\" "{" "}" " " ]);
         message = "Application peer socket must be a distinct safe private runtime path."; }
+    ] ++ lib.optionals cfg.irohOnly [
+      { assertion = cfg.applicationEntry && !cfg.peer.enable && cfg.peerSocket == null;
+        message = "Iroh-only requires application-owned HTTP and disables legacy TLS and its socket."; }
     ] ++ lib.optionals cfg.peer.enable [
       { assertion = lib.all (port: cfg.peer.port != port) [ cfg.corePort cfg.gatewayPort ];
         message = "Native peer entry requires a separate TLS port."; }
@@ -119,7 +123,7 @@ in {
         BindPaths = cfg.workspaceBindPaths;
       };
     };
-    systemd.user.services.tag-native-workspace = {
+    systemd.user.services.tag-native-workspace = lib.mkIf (!cfg.irohOnly) {
       Unit = {
         Description = if cfg.applicationEntry then "Private peer TLS transport" else "Native workspace authenticated gateway";
         Requires = [ "tag-all-core.service" "tag-native-files.service" ];

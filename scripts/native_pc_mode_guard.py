@@ -8,6 +8,7 @@ import re
 import socket
 import stat
 import subprocess
+import tomllib
 
 ROOT = Path('/home/liou/.local/share/tag-all/pc-native')
 NAMES = ['dufs-plus-pc_tag-server_1', 'dufs-plus-pc_peer-discovery_1', 'dufs-plus-pc_peer-gateway_1', 'dufs-plus-pc_caddy_1', 'dufs-plus-pc_dufs_1']
@@ -42,7 +43,7 @@ def digest(value):
     return value
 
 
-def validate(mode, root, records, units=None):
+def validate(mode, root, records, units=None, *, iroh_only=False):
     saved = manifest(root)
     if set(records) != set(NAMES):
         raise ValueError('All five fixed PC containers must be inspected')
@@ -55,9 +56,25 @@ def validate(mode, root, records, units=None):
             raise ValueError('Container mode blocks native startup')
         if any(record['State']['Running'] for record in records.values()):
             raise ValueError('All fixed source containers must be stopped before native startup')
+        if iroh_only:
+            node = root / 'config/node.toml'
+            entry = root / 'config/application-entry.toml'
+            for path in (node, entry):
+                private_regular(path)
+            pairing = tomllib.loads(node.read_text()).get('pairing', {})
+            if pairing.get('enabled') is not True or not isinstance(pairing.get('lan_candidate'), dict):
+                raise ValueError('Iroh-only startup requires an explicitly enabled Iroh node')
+            if 'peer_socket' in tomllib.loads(entry.read_text()):
+                raise ValueError('Iroh-only PC still configures the old peer socket')
         return
     private_regular(marker)
-    if units is None or set(units) != set(UNITS) or any(status not in ({'inactive', 'failed', 'unknown'} if name == 'tag-all-tools.service' else {'inactive', 'failed'}) for name, status in units.items()):
+    optional_units = {'tag-all-tools.service'}
+    if iroh_only:
+        optional_units.add('tag-native-workspace.service')
+    if units is None or set(units) != set(UNITS) or any(
+        status not in ('inactive', 'failed') and (name not in optional_units or status != 'unknown')
+        for name, status in units.items()
+    ):
         raise ValueError('Native target, backend/files/gateway and optional tools must be stopped before container startup')
     for name in NAMES:
         service = name.removeprefix('dufs-plus-pc_').removesuffix('_1')
@@ -83,6 +100,7 @@ def main():
     parser.add_argument('--mode', choices=['native', 'container'], required=True)
     parser.add_argument('--podman', default='podman')
     parser.add_argument('--systemctl', default='systemctl')
+    parser.add_argument('--iroh-only', action='store_true')
     args = parser.parse_args()
     if socket.gethostname() != 'liu-bigpc' or os.getuid() != 1000:
         raise ValueError('Fixed liu-bigpc user liou only')
@@ -97,7 +115,7 @@ def main():
         for name in UNITS:
             result = subprocess.run([args.systemctl, '--user', 'is-active', name], capture_output=True, text=True, timeout=15)
             units[name] = result.stdout.strip()
-    validate(args.mode, ROOT, records, units)
+    validate(args.mode, ROOT, records, units, iroh_only=args.iroh_only)
     print('Fixed PC startup guard passed: ' + args.mode)
 
 
