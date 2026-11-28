@@ -39,6 +39,26 @@ class EntryTests(unittest.TestCase):
         self.assertIn('header_up -X-Tag-Admin-Token',candidate)
         self.assertIn('header_up -Remote-User',candidate)
 
+    def test_iroh_candidate_retires_peer_routes_and_retains_web_and_external_device_api(self):
+        candidate, report = entry.candidate_ingress(self.original, self.config, iroh_only=True)
+        legacy, _ = entry.candidate_ingress(self.original, self.config)
+        private = next(block for block in entry.blocks(candidate)
+                       if block.strip().startswith('https://nuc.local:5009,'))
+        other = lambda text: [block for block in entry.blocks(text)
+                              if not block.strip().startswith('https://nuc.local:5009,')]
+        self.assertEqual(other(candidate), other(legacy))
+        self.assertEqual(report['external_socket_roles'], ['private-web', 'private-device-api', 'readonly-web'])
+        self.assertEqual(private.count('reverse_proxy unix//run/tag-native/private-peer.sock'), 1)
+        self.assertIn('@external_device path /device-api /device-api/*', private)
+        self.assertNotIn('@node_peer', private)
+        self.assertNotIn('@mobile_', private)
+        browser_auth = private.split('@browser_auth {', 1)[1].split('}', 1)[0]
+        self.assertEqual(browser_auth.strip(), 'not path /authelia/* /device-api /device-api/*')
+        self.assertIn('forward_auth @browser_auth authelia:9091', private)
+        self.assertIn('respond "Upgrade the connecting Tag Browser or Tag All device to Iroh." 410', private)
+        for proof in entry.PEER_PROOF:
+            self.assertIn('header_up -' + proof, private)
+
     def test_lan_pairing_patch_preserves_installed_auth_and_other_sites(self):
         # Recreate the installed pre-mobile native candidate, without credentials.
         native,_=entry.candidate_ingress(self.original,self.config)

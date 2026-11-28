@@ -7,6 +7,17 @@ import render
 
 PEER_PATHS = '/tag-api/v1/peers/identity /tag-api/v1/peers/challenge /tag-api/v1/peers/requests/incoming /tag-api/v1/peers/requests/accepted /tag-api/v1/sync/* /tag-api/v1/locations /tag-api/v1/locations/* /tag-api/v1/proxy/* /tag-api/listing /tag-api/items /tag-api/v1/inspect'
 UNTRUSTED = ['Remote-User', 'Remote-Groups', 'Remote-Name', 'Remote-Email', 'X-Tag-Admin-Token', 'X-Dufs-Device-Api', 'X-Dufs-Device-Provisioning']
+PEER_PROOF = ['X-Tag-Peer-Node', 'X-Tag-Peer-Time', 'X-Tag-Peer-Nonce', 'X-Tag-Peer-Signature']
+
+RETIRED_DEVICE_PATHS = (
+    '/tag-api/v1/peers/challenge',
+    '/tag-api/v1/peers/requests/incoming',
+    '/tag-api/v1/peers/requests/accepted',
+    '/tag-api/v1/peers/outbound/incoming',
+    '/tag-api/v1/peers/outbound/poll',
+    '/tag-api/v1/sync/*',
+    '/tag-api/v1/peer-workspace/roots',
+)
 
 def blocks(text):
     """Split outer Caddy blocks; preserve all unowned sites byte-for-byte."""
@@ -30,13 +41,15 @@ def blocks(text):
                 yield text[start:index+1]; start = index+1
     if depth or quote or text[start:].strip(): raise ValueError('Incomplete authoritative ingress')
 
-def proxy(socket, *, authenticated=False, basic=False):
+def proxy(socket, *, authenticated=False, basic=False, discard_peer_proof=False):
     headers = [f'header_up -{name}' for name in UNTRUSTED if not ((authenticated and name.startswith('Remote-')) or (basic and name in ('Remote-User','Remote-Groups')))]
+    if discard_peer_proof:
+        headers += [f'header_up -{name}' for name in PEER_PROOF]
     if authenticated or basic: headers += ['header_up -Authorization']
     if basic: headers += ['header_up Remote-User {http.auth.user.id}', 'header_up Remote-Groups ""']
     return f'reverse_proxy {socket} {{\n' + '\n'.join(headers) + '\n}'
 
-def candidate_ingress(original, config):
+def candidate_ingress(original, config, *, iroh_only=False):
     if config['deployment']['profile'] != 'home-ipv6-cdn' or not config['features']['authelia'] or not config['features']['readonly']:
         raise ValueError('Complete authenticated NUC dual-workspace configuration required')
     if config['ports'] != {'lan':5006, 'readonly_origin':5008, 'main_origin':5009, 'http':80, 'https':443}:
@@ -57,9 +70,9 @@ def candidate_ingress(original, config):
             record(header); continue
         if header.startswith('https://nuc.local:5009,'):
             record('private')
-            domain=config['domains'];auth=render.auth_routes(domain['public'],peer_identity_exempt=True)
+            domain=config['domains'];auth=render.auth_routes(domain['public'],peer_identity_exempt=not iroh_only)
             # The application external socket requires authenticated identity even for OPTIONS.
-            # Keep same-origin preflight on the web authentication chain; peer/device exclusions remain.
+            # Keep same-origin preflight on the web authentication chain.
             auth=auth.replace('@not_options {\n    not method OPTIONS\n', '@browser_auth {\n').replace('forward_auth @not_options', 'forward_auth @browser_auth')
             auth,errors=auth.split('handle_errors {',1)
             errors='handle_errors {'+errors
@@ -73,7 +86,15 @@ route {{
 handle @external_device {{
 {proxy('unix//run/tag-native/private-peer.sock')}
 }}
-# These fixed mobile operations are authenticated by the native peer socket.
+'''
+            if iroh_only:
+                peer_routes = f'''@retired_device path {' '.join(RETIRED_DEVICE_PATHS)}
+handle @retired_device {{
+header Cache-Control "private, no-store"
+respond "Upgrade the connecting Tag Browser or Tag All device to Iroh." 410
+}}'''
+            else:
+                peer_routes = f'''# These fixed mobile operations are authenticated by the native peer socket.
 # No browser identity or administrative token can be forwarded through it.
 @mobile_enrollment {{
 method GET
@@ -121,9 +142,11 @@ handle @node_source {{
 respond "Not found" 404
 }}
 }}
+'''
+            body += f'''{peer_routes.rstrip()}
 {auth}
 handle {{
-{proxy('unix//run/tag-native/private-web.sock',authenticated=True)}
+{proxy('unix//run/tag-native/private-web.sock',authenticated=True,discard_peer_proof=iroh_only)}
 }}
 }}
 {errors}'''
@@ -144,7 +167,8 @@ import "/run/secrets/caddy_lan_basic_auth"
     result=''.join(output)+'\n'
     if any(x in result for x in ['uri strip_prefix /tag-api', 'header_up X-Tag-Admin-Token', 'tag-server:8081', 'dufs:5000']):
         raise ValueError('Application business routing remained in external candidate')
-    return result, {'caddy_lan_listeners_removed':[5006,5008], 'readonly_public_dual_protocol_retained':5008, 'readonly_application_transport_port':18182, 'private_tls_preserved':True, 'authelia_preserved':True, 'readonly_credentials_runtime_only':True, 'unowned_blocks_preserved':len(retained), 'external_socket_roles':['private-web','private-peer','readonly-web']}
+    private_socket_role = 'private-device-api' if iroh_only else 'private-peer'
+    return result, {'caddy_lan_listeners_removed':[5006,5008], 'readonly_public_dual_protocol_retained':5008, 'readonly_application_transport_port':18182, 'private_tls_preserved':True, 'authelia_preserved':True, 'readonly_credentials_runtime_only':True, 'unowned_blocks_preserved':len(retained), 'external_socket_roles':['private-web',private_socket_role,'readonly-web']}
 
 
 def candidate_profile(original):

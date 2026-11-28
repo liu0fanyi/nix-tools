@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [T12 的 NUC 网关候选通过隔离 TLS、Authelia 登录、旧入口拒绝和外设 API 检查。安装组合及生产切换待验。](016-application-release-bundle/plan.md)
 - [Clip 大目录修复已正式发布。Linux Cachix 与 Windows 产物验收通过，Android 0.1.19 已在官网和 GitHub 镜像签名发布。](007-clipboard-release/tasks.md#延迟准备修复正式发布2026-11-26)
 - [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
