@@ -21,7 +21,11 @@ let
     };
   }) [ "pdf" "archive" "audioVideo" "epub" ]) else null;
   candidate = host.nixosConfigurations.liu-bigpc.extendModules {
-    modules = [ (import (infrastructure + "/nixos/modules/native-pc-candidate.nix") {
+    modules = [ {
+      # The installed generation is the rollback input. Replacing its unit
+      # definitions in the candidate avoids two owners of the same files.
+      disabledModules = [ (builtins.toPath (host.outPath + "/nixos/modules/pc-native-service-registration.nix")) ];
+    } (import (infrastructure + "/nixos/modules/native-pc-candidate.nix") {
       tagAllSource = tagAll;
       corePackage = builtins.storePath selectedPackage;
       inherit processingContainers toolRuntime applicationEntry irohOnly;

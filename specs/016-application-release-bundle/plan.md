@@ -13,3 +13,5 @@ Tag All 040 T12 的 NUC 网关候选只改已知私有站点。原生设备改�
 候选渲染通过 9 项配置回归，旧模式生成的 Caddyfile 和报告与旧版逐字节一致。Caddy 2.11.4、Authelia 4.39.20 和当前 Rust 开发程序同在隔离网络运行。旧同步和握手入口返回 410，目录与审批经实际两步登录后返回 200，独立外设令牌从原入口读取合成音乐清单。网关日志 SHA-256 `ca813f42ea930b2dc6c093a36835a39c3ac20fa6795046b7cfa244dc3c10d993`。本轮验证的是选用新渲染后的实际接线，PC 签名监听及发现服务的发布处理和 NUC 安装回退仍待正式候选。
 
 T12 候选配置由同一 NUC 装配函数输出 Compose、Caddy 和只读传输。选用 Iroh 时核对节点启用 Iroh、外设 socket 仍在原固定位置，再生成三份配置。真实 Compose provider 核对旧发现服务已从组合移除，实启 Caddy 及 Authelia 验证退役和登录。PC 由原 Nix 候选显式选择 Iroh，编排中移除旧 TLS 服务及对旧 socket 的配置，启动检查拒绝仍在运行的旧发现容器，容器回退入口仍可求值。实际 PC 入口以独立网络、真实 DUFS 和合成文档验证文件读取与旧 TCP 5009、Unix socket 缺席。正式产物、配置备份和切换回退仍按产品 T12 门禁复核。
+
+PC 的运行中 Home Manager 配置已包含上一代原生工作区单元。扩展候选时先在候选求值中排除旧单元注册，再导入候选单元，避免两个模块写入同一个 `xdg.configFile`。旧 generation 单独保留为回退输入。已用真实 `liu-bigpc` 基础配置核对两种模式的服务集合，Iroh 变体的 Home Manager derivation 求值成功。
