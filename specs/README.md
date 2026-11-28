@@ -43,12 +43,12 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-11-28 · Prevent duplicate unit ownership in the PC candidate generation · `c29ed6b`
+- 2026-11-28 · Update T12 candidate configuration overview · `e374432`
 - 2026-11-28 · Assemble Iroh-only PC and NUC candidate entry points · `aab37d0`
 - 2026-11-28 · Refresh the NUC gateway candidate summary · `20d047a`
 - 2026-11-28 · Prepare a NUC gateway that retires native HTTPS peer routes · `e80d635`
 - 2026-11-26 · Pin Knowledge Cards 0.1.27 for the PC · `bd78347`
 - 2026-11-26 · update clipboard-sync to 1f74f687f568 · `3b66cbc`
 - 2026-11-26 · Pin Knowledge Cards 0.1.26 for the PC · `ca7edeb`
-- 2026-11-26 · Pin Knowledge Cards 0.1.25 and restore its runtime from trusted caches · `89a5514`
-- 2026-11-24 · Warn when the workstation is low on disk space · `7e906e9`
 <!-- recent-commits:end -->
