@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
 - [Clip 大目录修复已正式发布。Linux Cachix 与 Windows 产物验收通过，Android 0.1.19 已在官网和 GitHub 镜像签名发布。](007-clipboard-release/tasks.md#延迟准备修复正式发布2026-11-26)
 - [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
@@ -26,6 +27,7 @@
 - [已清理60份旧 Tag Browser 验收档案，系统盘可用约119.9GiB，/data上一轮清理后可用约145.4GiB。](010-host-configuration/tasks.md#tag-browser-旧验收档案清理2026-11-18)
 
 ## 后续计划
+- [下次正常重启时验收 Bootvine 的开机进度。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
 - [输入法实现与正式发行交付已转trime-mobile；旧包退役和当前状态见对应产品，历史QA试用不再作为当前安装状态。](010-host-configuration/tasks.md#trime正式发行与旧手机包退役2026-11-13状态)
 - [用户试用正式手机/网页知识卡；PC桌面系统候选需用户手动激活。](010-host-configuration/tasks.md#android-同文中文九宫格阶段-tr2026-11-10)
 - [PC最终nix.132锁定已更新，待用户手动rerun及完整重开后试用过滤器；Web已生效，手机APK未更新。](014-application-entry-boundary/tag-browser-nix132-install-results.json)
@@ -42,6 +44,7 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-11-29 · Enable Bootvine on the liu-bigpc workstation · `f01fce9`
 - 2026-11-26 · Pin Knowledge Cards 0.1.27 for the PC · `bd78347`
 - 2026-11-26 · update clipboard-sync to 1f74f687f568 · `3b66cbc`
 - 2026-11-26 · Pin Knowledge Cards 0.1.26 for the PC · `ca7edeb`
@@ -49,5 +52,4 @@
 - 2026-11-24 · Warn when the workstation is low on disk space · `7e906e9`
 - 2026-11-24 · Pin verified Knowledge Cards 0.1.24 for the PC · `39820d8`
 - 2026-11-23 · Refresh the Knowledge Cards desktop release overview · `b56cd49`
-- 2026-11-23 · Pin verified Knowledge Cards 0.1.23 for the PC · `3e614ae`
 <!-- recent-commits:end -->

@@ -1269,3 +1269,11 @@ Nix 属性名为 zlib-cli，运行命令为 zlib；不替换压缩库 pkgs.zlib�
 - [x] 在 `liu-bigpc` 接入 Monit，每分钟检查 `/nix` 所在系统盘与 `/data`，阈值分别为 50 GiB 和 35 GiB。空间不足时发出 Mako 桌面告警，持续不足时每小时提醒。
 - [x] 持久启用用户服务并热重载 Mako 的常驻规则。实机核对 `/nix` 与 `/data` 均触发真实低空间通知，通知保留至手动关闭。
 - [ ] 在系统盘空间稳定后完成 NixOS 和 Home Manager 构建，核对告警单元和 Mako 常驻规则。系统盘再次降至 0 GiB 时中止了本轮完整构建。告警单元与 Mako 配置已单独构建、启用并实机验证。
+
+## Bootvine 安装（2026-11-29）
+
+- [x] BV1 固定 Bootvine 官方 v0.1.5 模块，在 `liu-bigpc` 启用开关机进度。核对现用 systemd initrd、`/dev/tty12` 和运行时服务目标。
+- [x] BV2 完成 NixOS 和 Home Manager 构建，核对新 initrd 和开关机单元，确认系统差异后设置下次启动项。
+- [ ] BV3 下次正常重启时观察开机进度，并用 `sudo bootvine health` 核对运行情况。
+
+第 326 代已设为 systemd-boot 默认项，第 325 代仍可选且当前仍在运行。新 initrd 已核对 Bootvine 可执行文件和 `sysinit.target` 启动链接，增加约 1.3 MiB。开机和关机单元都使用 `/dev/tty12` 及 systemd 的默认 root 身份。Home Manager 沿用当前 generation，备份设置经产物核对为 `hm-backup`。安装已完成，剩余 1 项实机启动验收（BV3）。
