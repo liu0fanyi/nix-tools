@@ -19,3 +19,13 @@ check先重新核对所有绑定，真实运行后写result；只有全部必需
 ## 已完整验证的后端候选
 
 本轮允许显式full-matrix包装证明；必须绑定同一完整tester ID/实际CLI SHA、39步完整矩阵、隔离运行与源码核验完成，且包装/完整证明的全部编译输入均等于当前release_policy inventory。不把full伪装为增量，不接受缺门槛、未知kind或源码漂移；原增量验证保持。两种后端均继续完整实际组合和原更新回退门槛。
+
+## Iroh 退役预演
+
+`just native-bundle-retirement-preview <inputs>` 只读取显式目录，输出 JSON 到标准输出。后端输入仍须通过同一 `backend` 制品和源码核验，并属于已验收的 Iroh 变体。
+
+- `backend.json` 提供绝对路径 `package`、`backend_proof` 和 `tag_source`。
+- `pc-before.json` 和 `pc-after.json` 使用 Nix 求值的 `services`、`target`、`entryConfiguration`、`core`。`pc-node.toml` 是候选签名 Iroh 节点配置。
+- `nuc-compose.json`、`nuc-Caddyfile`、`nuc-readonly.cfg`、`nuc-startup.json` 是当前原生 NUC 配置快照。候选配置使用 `nuc-node.toml` 和 `nuc-entry.toml`。当前启动控制须绑定 Compose、Caddy 和只读代理的实际字节。
+
+接受已登记的完整旧设备布局和两种 LAN 布局。只替换已识别的 NUC 私有 Caddy 站点，重新绑定该配置的启动摘要，保留其他站点、Compose、只读代理与启动命令。报告包含输入 SHA-256、候选差异、原回退输入及 `activated: false`。预演不写配置或调用发布管理器。状态备份和实际切换仍归 Tag All 040。

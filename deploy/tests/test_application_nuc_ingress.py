@@ -7,7 +7,8 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import application_nuc_ingress as entry
-from application_entry_release import KEEP, REMOVED, ROOTS, nuc_release_configuration
+from application_entry_release import KEEP, REMOVED, ROOTS, RUNTIME, nuc_release_configuration
+from application_entry_retirement import PC_FILES, nuc_preview, pc_preview, sha
 
 class EntryTests(unittest.TestCase):
     def setUp(self):
@@ -84,6 +85,23 @@ class EntryTests(unittest.TestCase):
         self.assertNotIn('@mobile_signed_write', release['Caddyfile'])
         self.assertIn('@mobile_signed_write', previous['Caddyfile'])
         self.assertEqual(set(original['services']), KEEP | REMOVED)
+        compose = previous['application-compose.json']
+        caddy = previous['Caddyfile']
+        transport = previous['haproxy.readonly.cfg']
+        control = {
+            'root': ROOTS['nuc'], 'hostname': 'nuc', 'uid': 1000,
+            'source_images': {f'dufs-plus_{name}_1': 'a' * 64 for name in KEEP | REMOVED},
+            'files': {RUNTIME + '/Caddyfile': sha(caddy), RUNTIME + '/application-compose.json': sha(compose),
+                      RUNTIME + '/haproxy.readonly.cfg': sha(transport), RUNTIME + '/compose.env': 'b' * 64},
+            'compose': ['podman', 'compose', '--env-file', RUNTIME + '/compose.env',
+                        '-f', RUNTIME + '/application-compose.json'],
+        }
+        plan = nuc_preview(compose, caddy, transport, private_entry, json.dumps(control), self.config)
+        self.assertEqual(plan['caddy_after_sha256'], sha(release['Caddyfile']))
+        self.assertNotEqual(plan['startup_control_before_sha256'], plan['startup_control_after_sha256'])
+        control['files'][RUNTIME + '/Caddyfile'] = 'f' * 64
+        with self.assertRaisesRegex(ValueError, 'does not bind'):
+            nuc_preview(compose, caddy, transport, private_entry, json.dumps(control), self.config)
         for candidate, config in (({}, private_entry), (node, {}), (node, private_entry | {'peer_devices': False})):
             with self.assertRaises(ValueError):
                 nuc_release_configuration(original, self.original, readonly, self.config,
@@ -111,6 +129,54 @@ class EntryTests(unittest.TestCase):
                         installed.replace('@node_source remote_ip','@unknown_source remote_ip'),
                         installed+installed,installed.replace('https://nuc.local:5009,','https://wrong.local:5009,')):
             with self.assertRaises(ValueError):entry.lan_pairing_ingress(invalid)
+
+    def test_retire_known_installed_layouts_preserves_other_sites(self):
+        native, _ = entry.candidate_ingress(self.original, self.config)
+        candidate, _ = entry.candidate_ingress(self.original, self.config, iroh_only=True)
+        start = native.index('# These fixed mobile operations')
+        end = native.index('@node_peer path', start)
+        pre_mobile = native[:start] + native[end:]
+        extra = 'https://extra.invalid { respond "independent" 200 }\n'
+        for current in (native, pre_mobile, entry.lan_pairing_ingress(pre_mobile)):
+            retired, contract = entry.retire_installed_peer_ingress(current + extra, self.original, self.config)
+            self.assertEqual(retired, candidate + extra)
+            self.assertEqual(contract['external_socket_roles'],
+                             ['private-web', 'private-device-api', 'readonly-web'])
+        for current in (native.replace('authelia:9091', 'other:9091'),
+                        native.replace('readonly-web.sock', 'other.sock'), native + native, candidate):
+            with self.assertRaises(ValueError):
+                entry.retire_installed_peer_ingress(current, self.original, self.config)
+
+    def test_pc_preview_rejects_stale_gateway_dependencies_and_wrong_binary(self):
+        root = ROOTS['pc']
+        package = Path('/candidate')
+        args = (f'--addr 127.0.0.1:5006 --state-dir {root}/data --config {root}/config/node.toml '
+                f'--workspace-entry-dufs-socket {PC_FILES} --workspace-entry-config {root}/config/application-entry.toml '
+                '--workspace-entry-frontend /frontend')
+        core = 'tag-all-core.service'
+        files = 'tag-native-files.service'
+        gateway = 'tag-native-workspace.service'
+        retained = [core, files]
+        before = {'services': [core[:-8], files[:-8], gateway[:-8]],
+                  'target': {'Unit': {'Wants': retained + [gateway], 'Upholds': retained + [gateway]}},
+                  'entryConfiguration': {'peer_socket': root + '/sockets/peer.sock',
+                                         'peer_authorities': ['liu-bigpc.local:5009']},
+                  'core': {'Service': {'ExecStart': ['/previous/bin/tag-all-core ' + args]}}}
+        after = {'services': [core[:-8], files[:-8]],
+                 'target': {'Unit': {'Wants': retained, 'Upholds': retained}},
+                 'entryConfiguration': {},
+                 'core': {'Service': {'ExecStart': [str(package / 'bin/tag-all-core') + ' ' + args],
+                                      'ExecCondition': '/mode-guard --iroh-only'}}}
+        self.assertEqual(pc_preview(before, after, package)['retire_service'], gateway)
+        stale = copy.deepcopy(after)
+        stale['target']['Unit']['Upholds'] = retained + [gateway]
+        with self.assertRaisesRegex(ValueError, 'legacy gateway dependency'):
+            pc_preview(before, stale, package)
+        with self.assertRaisesRegex(ValueError, 'verified backend'):
+            pc_preview(before, after, Path('/other-package'))
+        after['core']['Service']['ExecCondition'] = '/mode-guard'
+        with self.assertRaisesRegex(ValueError, 'check the Iroh mode'):
+            pc_preview(before, after, package)
 
     def test_missing_duplicate_and_already_converted_fail_closed(self):
         candidate, _ = entry.candidate_ingress(self.original, self.config)

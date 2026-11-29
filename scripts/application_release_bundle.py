@@ -170,10 +170,17 @@ def prepare(bundle,result,scope, *, perform=False, run=subprocess.run):
     return run(args,check=True)
 
 
+def retirement_preview(directory):
+    from application_entry_retirement import preview
+
+    return preview(Path(directory), backend, output)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='action',required=True)
     p=sub.add_parser('create');p.add_argument('config');p.add_argument('--output',required=True)
     p=sub.add_parser('check');p.add_argument('bundle');p.add_argument('--result',required=True)
+    p=sub.add_parser('retirement-preview');p.add_argument('inputs')
     p=sub.add_parser('prepare');p.add_argument('scope',choices=['pc','nuc']);p.add_argument('bundle');p.add_argument('--result',required=True);p.add_argument('--prepare',action='store_true')
     a=parser.parse_args()
     if a.action=='create':
@@ -181,6 +188,8 @@ def main():
     elif a.action=='check':
         from check_application_bundle import check
         check(read(a.bundle),Path(a.result))
+    elif a.action=='retirement-preview':
+        print(json.dumps(retirement_preview(a.inputs), indent=2))
     else:prepare(read(a.bundle),read(a.result),a.scope,perform=a.prepare)
 
 if __name__=='__main__':main()

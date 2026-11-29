@@ -222,3 +222,30 @@ def lan_pairing_ingress(original):
     if result.replace(addition, '', 1) != original:
         raise ValueError('Unowned ingress bytes changed')
     return result
+
+
+def retire_installed_peer_ingress(installed, original, config):
+    """Retire only the private site of a recognized native ingress."""
+    legacy, _ = candidate_ingress(original, config)
+    candidate, contract = candidate_ingress(original, config, iroh_only=True)
+
+    def site(text, predicate):
+        matches = [block for block in blocks(text) if predicate(block.split('{', 1)[0].strip())]
+        if len(matches) != 1:
+            raise ValueError('Exactly one native NUC site of each type required')
+        return matches[0]
+
+    private = lambda header: header.startswith('https://nuc.local:5009,')
+    readonly = lambda header: header.startswith('https://') and ':5443' in header
+    if site(installed, readonly).strip() != site(legacy, readonly).strip():
+        raise ValueError('Installed readonly Caddy site differs from the reviewed native layout')
+    full = site(legacy, private)
+    start = full.index('# These fixed mobile operations')
+    end = full.index('@node_peer path', start)
+    pre_mobile = full[:start] + full[end:]
+    allowed = {version.strip() for version in (full, pre_mobile, lan_pairing_ingress(pre_mobile))}
+    current = site(installed, private)
+    if current.strip() not in allowed:
+        raise ValueError('Installed NUC private ingress differs from the reviewed native layouts')
+    prefix = current[:len(current) - len(current.lstrip())]
+    return installed.replace(current, prefix + site(candidate, private).strip(), 1), contract

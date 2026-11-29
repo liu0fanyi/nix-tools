@@ -97,3 +97,7 @@ check-native-bundle bundle result:
 
 native-bundle scope bundle result *args:
     python3 scripts/application_release_bundle.py prepare {{quote(scope)}} {{quote(bundle)}} --result {{quote(result)}} {{args}}
+
+# Read-only PC/NUC configuration retirement preview for a fixed Iroh backend.
+native-bundle-retirement-preview inputs:
+    python3 scripts/application_release_bundle.py retirement-preview {{quote(inputs)}}
