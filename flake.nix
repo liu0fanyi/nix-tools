@@ -23,6 +23,10 @@
       url = "github:YaLTeR/niri";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine?ref=refs/tags/v0.1.5";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Zen Browser（自动跟随上游更新，GitHub Actions 每日检查）
     zen-browser = {
       url = "github:youwen5/zen-browser-flake";
