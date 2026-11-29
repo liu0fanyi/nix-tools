@@ -101,3 +101,7 @@ native-bundle scope bundle result *args:
 # Read-only PC/NUC configuration retirement preview for a fixed Iroh backend.
 native-bundle-retirement-preview inputs:
     python3 scripts/application_release_bundle.py retirement-preview {{quote(inputs)}}
+
+# Scoped Iroh transport update, read-only unless explicitly prepared or applied.
+native-iroh-retirement target *args:
+    python3 scripts/native_iroh_retirement.py {{quote(target)}} {{args}}
