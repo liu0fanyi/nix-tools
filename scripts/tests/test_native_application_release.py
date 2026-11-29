@@ -1,11 +1,37 @@
 import importlib.util
+import os
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 # These pure checks also run without an active service or access to user data.
 sys.path.insert(0, str(Path(__file__).parents[1]))
-from native_application_release import replace_command, command_line
+from native_application_release import is_workspace_process, replace_command, command_line
+
+
+class RunningProcessBinding(unittest.TestCase):
+    def test_restricted_proc_checks_exact_candidate_and_process_name(self):
+        expected = Path('/nix/store/example-tag-all/libexec/tag-server-workspace')
+        with tempfile.TemporaryDirectory() as directory:
+            process = Path(directory)
+            (process / 'comm').write_text(expected.name[:15] + '\n')
+            (process / 'cmdline').write_bytes(os.fsencode(expected) + b'\0--workspace\0')
+            with patch.object(Path, 'resolve', side_effect=PermissionError):
+                self.assertTrue(is_workspace_process(process, expected))
+                self.assertFalse(is_workspace_process(process, expected.with_name('tag-server-workspace-old')))
+                (process / 'cmdline').write_bytes(os.fsencode(expected) + b'-unreviewed\0')
+                self.assertFalse(is_workspace_process(process, expected))
+
+    def test_readable_kernel_path_takes_precedence_over_command_line(self):
+        with tempfile.TemporaryDirectory() as directory:
+            process = Path(directory)
+            expected, previous = process / 'expected', process / 'previous'
+            previous.touch()
+            (process / 'exe').symlink_to(previous)
+            (process / 'cmdline').write_bytes(os.fsencode(expected) + b'\0')
+            self.assertFalse(is_workspace_process(process, expected))
 
 
 class CommandBoundary(unittest.TestCase):

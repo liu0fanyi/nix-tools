@@ -95,13 +95,14 @@ def read_mode(root):
     return value
 
 
-def load_control(path=CONTROL):
+def load_control(path=CONTROL, *, check_runtime_file=None):
     private_file(path);config=json.loads(path.read_text())
     if config['root']!=str(ROOT) or config['hostname']!='nuc' or config['uid']!=1000:
         raise ValueError('Only the fixed NUC installation is supported')
     if socket.gethostname()!='nuc' or os.getuid()!=1000:raise ValueError('Wrong runtime host/user')
+    check_runtime_file = private_file if check_runtime_file is None else check_runtime_file
     for name,sha in config['files'].items():
-        private_file(name)
+        check_runtime_file(name)
         if digest(name)!=sha:raise ValueError('Pinned startup input changed')
     argv=config['compose']
     if not argv or argv[:2]!=['podman','compose'] or '--env-file' not in argv or '-f' not in argv:

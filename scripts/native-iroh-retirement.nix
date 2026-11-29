@@ -7,6 +7,7 @@ let
     ./application_entry_transaction.py
     ./application_entry_retirement.py
     ./application_entry_release.py
+    ./application_entry_startup.py
     ./application_nuc_ingress.py
     ./native_application_release.py
     ./native_nuc_startup.py

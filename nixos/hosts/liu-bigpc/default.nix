@@ -170,6 +170,8 @@ in
     iptables -w -A nixos-fw -i eno1 -s 192.168.1.88/32 -d 192.168.1.100/32 -p udp --dport 18000:18101 -j nixos-fw-accept
     # Tag-all peer HTTPS, limited to this PC and the trusted LAN.
     iptables -w -A nixos-fw -i eno1 -s 192.168.1.0/24 -d 192.168.1.100/32 -p tcp --dport 5009 -j nixos-fw-accept
+    # Tag All Iroh is reachable only on the trusted IPv4 LAN.
+    iptables -w -A nixos-fw -i eno1 -s 192.168.1.0/24 -d 192.168.1.100/32 -p udp --dport 51844 -j nixos-fw-accept
   '';
 
   # Preserve the state version of the existing installation. This does not

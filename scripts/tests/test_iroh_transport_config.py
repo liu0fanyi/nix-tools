@@ -26,6 +26,22 @@ class TransportConfig(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 enable_iroh(invalid, '192.168.1.10:51844', 'enp0s1')
 
+    def test_live_nuc_inline_pairing_table_stays_inline(self):
+        old = (
+            '"node" = { id = "nuc" }\n'
+            '"sync" = { require_signatures = true }\n'
+            '"pairing" = { enabled = true, trusted_ca_files = ["/example/ca.pem"] }\n'
+            '"discovery" = { enabled = true }\n'
+        )
+        update = enable_iroh(old, '192.168.1.12:443', 'wlp0s20f3')
+        config = tomllib.loads(update)
+        self.assertEqual(config['pairing'].pop('lan_candidate'), {
+            'bind': '192.168.1.12:443', 'interface': 'wlp0s20f3', 'advertise': True,
+        })
+        self.assertEqual(config, tomllib.loads(old))
+        self.assertEqual(update.splitlines()[:2], old.splitlines()[:2])
+        self.assertEqual(update.splitlines()[3:], old.splitlines()[3:])
+
     def test_missing_or_non_lan_bind_refused(self):
         for endpoint in ('0.0.0.0:51844', '127.0.0.1:51844', '224.0.0.1:51844',
                          '192.168.1.10:0', '192.168.1.10:65536', '192.168.1.10:broken'):

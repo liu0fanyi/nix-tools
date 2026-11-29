@@ -7,7 +7,8 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from native_application_release import Scope
-from native_iroh_retirement import InstalledTransport
+from native_iroh_retirement import InstalledTransport, load_control
+from application_entry_startup import runtime_file
 
 
 class InstalledScope(unittest.TestCase):
@@ -16,7 +17,8 @@ class InstalledScope(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         (root / 'units').mkdir()
-        scope = Scope(name, ('fixture-core.service',), (root / 'state',), (), (),
+        state = root / ('private/state' if name == 'nuc' else 'state')
+        scope = Scope(name, ('fixture-core.service',), (state,), (), (),
                       root / 'releases', root / 'units', startup_control=root / 'control.json')
         commands = []
         policy = 'unless-stopped'
@@ -48,6 +50,7 @@ class InstalledScope(unittest.TestCase):
         runtime.start(retired=False)
         self.assertFalse(runtime.barrier.exists())
         self.assertFalse(runtime.retired.exists())
+        self.assertEqual(list((root / 'units').glob('*/*.conf')), [])
         self.assertIn(['podman', 'update', '--restart=no', 'dufs-plus-pc_peer-discovery_1'], commands)
         self.assertIn(['podman', 'update', '--restart=unless-stopped', 'dufs-plus-pc_peer-discovery_1'], commands)
         self.assertIn(['systemctl', '--user', 'start', 'fixture-core.service', 'tag-native-workspace.service'], commands)
@@ -68,3 +71,23 @@ class InstalledScope(unittest.TestCase):
                    return_value={**control, 'source_images': {'dufs-plus_caddy_1': 'sha256:other-image'}}):
             with self.assertRaisesRegex(ValueError, 'retained'):
                 runtime.configure(retired=True)
+
+    def test_nuc_uses_shared_startup_state_and_private_core_barrier(self):
+        root, runtime, _ = self.prepare('nuc')
+        (root / 'private').mkdir()
+        lock = root / 'startup.lock'
+        lock.touch(mode=0o600)
+        mode = root / 'startup-mode'
+        mode.touch(mode=0o600)
+        mode.write_text('native\n')
+        runtime.pause()
+        self.assertEqual(mode.read_text(), 'transition\n')
+        self.assertTrue(runtime.barrier.is_file())
+        runtime.start(retired=True)
+        self.assertEqual(mode.read_text(), 'native\n')
+        self.assertFalse(runtime.barrier.exists())
+
+    def test_nuc_loads_control_using_installed_readonly_gateway_contract(self):
+        with patch('native_iroh_retirement.load_startup_control') as load:
+            load_control(Path('/reviewed/native-nuc-control.json'))
+        load.assert_called_once_with(Path('/reviewed/native-nuc-control.json'), check_runtime_file=runtime_file)

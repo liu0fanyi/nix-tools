@@ -11,17 +11,22 @@ from pathlib import Path
 import tomllib
 
 from application_entry_retirement import nuc_preview
+from application_entry_startup import runtime_file
 from application_entry_transaction import atomic, digest, private
 from application_entry_release import rebind_startup_control
 from application_nuc_ingress import retire_installed_peer_ingress, render
 from iroh_cutover_transaction import IrohTransaction, Layout
 from iroh_transport_config import condition_dropin, enable_iroh, retire_pc_peer_socket
 from native_application_release import Manager, fixed_scope
-from native_nuc_startup import load_control, lock, read_mode
+from native_nuc_startup import load_control as load_startup_control, lock, read_mode
 
 GATEWAY = 'tag-native-workspace.service'
 DISCOVERY = {'pc': 'dufs-plus-pc_peer-discovery_1', 'nuc': 'dufs-plus_tag-peer-discovery_1'}
 CONDITION = '90-tag-iroh-retirement.conf'
+
+
+def load_control(path):
+    return load_startup_control(path, check_runtime_file=runtime_file)
 
 
 class InstalledTransport:
@@ -39,6 +44,7 @@ class InstalledTransport:
         self.units = (*scope.units, GATEWAY) if self.pc else scope.units
         if not self.pc:
             self.caddy = scope.startup_control.with_name('Caddyfile')
+            self.startup_root = self.root.parent
 
     def transaction(self):
         configs = (self.node, self.entry) if self.pc else (self.node, self.caddy, self.scope.startup_control)
@@ -95,6 +101,21 @@ class InstalledTransport:
             else:
                 atomic(path, value)
 
+    def remove_guard(self):
+        for unit in self.units:
+            path = self.scope.unit_root / (unit + '.d') / CONDITION
+            if path.exists() or path.is_symlink():
+                expected = condition_dropin(self.barrier, self.retired if unit == GATEWAY else None)
+                if private(path).read_text() != expected:
+                    raise ValueError('Existing Iroh guard differs')
+                path.unlink()
+                fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+                try:
+                    os.fsync(fd)
+                finally:
+                    os.close(fd)
+        self.run(['systemctl', '--user', 'daemon-reload'])
+
     def set_marker(self, path, enabled):
         if path.exists() or path.is_symlink():
             if private(path).read_text() != 'managed-tag-iroh\n':
@@ -110,10 +131,10 @@ class InstalledTransport:
             atomic(path, 'managed-tag-iroh\n')
 
     def mode(self, value):
-        with lock(self.root / 'startup.lock'):
-            if read_mode(self.root) not in ('native', 'transition'):
+        with lock(self.startup_root / 'startup.lock'):
+            if read_mode(self.startup_root) not in ('native', 'transition'):
                 raise ValueError('An installed native NUC is required')
-            atomic(self.root / 'startup-mode', value + '\n')
+            atomic(self.startup_root / 'startup-mode', value + '\n')
 
     def pause(self):
         self.ensure_guard()
@@ -157,6 +178,8 @@ class InstalledTransport:
     def start(self, retired):
         if not self.pc:
             self.mode('native')
+        if not retired:
+            self.remove_guard()
         self.set_marker(self.barrier, False)
         self.run(['systemctl', '--user', 'reset-failed', *self.units])
         units = self.scope.units if not self.pc or retired else self.units
@@ -191,13 +214,17 @@ class InstalledTransport:
             update[self.entry] = retire_pc_peer_socket(private(self.entry).read_text(),
                 self.root / 'sockets/peer.sock', 'liu-bigpc.local:5009')
             return update
+        with lock(self.startup_root / 'startup.lock', shared=True):
+            if read_mode(self.startup_root) != 'native':
+                raise ValueError('An installed native NUC is required')
         control = load_control(self.scope.startup_control)
         base = self.caddy.parent
         installed = private(self.caddy).read_text()
         instance_path = Path(__file__).resolve().parents[1] / 'deploy/instances/home.toml'
         instance = tomllib.loads(instance_path.read_text())
+        readonly = runtime_file(base / 'haproxy.readonly.cfg').read_text()
         nuc_preview(private(base / 'application-compose.json').read_text(), installed,
-                    private(base / 'haproxy.readonly.cfg').read_text(), tomllib.loads(private(self.entry).read_text()),
+                    readonly, tomllib.loads(private(self.entry).read_text()),
                     private(self.scope.startup_control).read_text(), instance)
         original = render.render_caddy(instance, ('fixture', '$2a$14$preview-placeholder'))
         update[self.caddy], _ = retire_installed_peer_ingress(installed, original, instance)

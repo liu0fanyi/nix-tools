@@ -98,6 +98,19 @@ def execute(argv):
     return result.stdout
 
 
+def is_workspace_process(process, expected):
+    try:
+        return (process / 'exe').resolve(strict=True) == expected
+    except PermissionError:
+        # This is only used for a same-UID descendant in the restarted unit's
+        # cgroup. The exact store wrapper and the candidate's digest are checked
+        # by the release transaction before it starts that unit.
+        with (process / 'cmdline').open('rb') as command:
+            first = command.read(len(os.fsencode(expected)) + 1)
+        return (first == os.fsencode(expected) + b'\0'
+                and (process / 'comm').read_text().rstrip('\n') == expected.name[:15])
+
+
 def fingerprint(directory):
     directory = Path(directory)
     result = {}
@@ -200,7 +213,7 @@ class Manager:
                 if process.stat().st_uid != os.getuid(): continue
                 groups = [row.split(':', 2)[2] for row in (process / 'cgroup').read_text().splitlines()]
                 if not any(value == group or value.startswith(group + '/') for value in groups): continue
-                if (process / 'exe').resolve() == expected: return True
+                if is_workspace_process(process, expected): return True
                 pending.extend(map(int, (process / 'task' / str(pid) / 'children').read_text().split()))
             except (OSError, ValueError): continue
         return False

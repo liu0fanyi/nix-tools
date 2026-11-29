@@ -20,10 +20,16 @@ def enable_iroh(content, endpoint, interface):
     if not re.fullmatch('[a-zA-Z0-9_.-]{1,15}', interface):
         raise ValueError('An explicit LAN interface is required')
     candidate = {'bind': endpoint, 'interface': interface, 'advertise': True}
-    added = '\n[pairing.lan_candidate]\n' + ''.join(
-        f'{key} = {json.dumps(value)}\n' for key, value in candidate.items()
+    entries = [f'{key} = {json.dumps(value)}' for key, value in candidate.items()]
+    inline_candidate = ' lan_candidate = { ' + ', '.join(entries) + ' },'
+    result, inline_count = re.subn(
+        r"""(?m)^([ \t]*(?:pairing|"pairing"|'pairing')[ \t]*=[ \t]*\{)""",
+        lambda match: match[1] + inline_candidate,
+        content,
+        count=1,
     )
-    result = content.rstrip('\n') + '\n' + added
+    if inline_count == 0:
+        result = content.rstrip('\n') + '\n\n[pairing.lan_candidate]\n' + '\n'.join(entries) + '\n'
     pairing['lan_candidate'] = candidate
     if tomllib.loads(result) != config:
         raise ValueError('The node configuration would change outside the Iroh table')
