@@ -788,3 +788,7 @@ PC 原生 WebKit 验证 Alt+J 和 Alt+K 在两个 Helix 之间连续循环。Cac
 ## 知识卡 0.1.31
 
 待办粗分段和标签侧栏在隔离原生 WebKit 验证通过。Cachix 签名、专用 latest Pin 和 PC 运行依赖均已核对。liu-bigpc 完整系统与 Home Manager 构建通过，应用菜单和 Ctrl+Alt+K 指向 0.1.31。用户自行 rerun。
+
+## 知识卡 0.1.32
+
+PC 正式包通过共用 Markdown 编辑页和签名 HTTPS 对端的隔离验收。Cachix 签名、专用 latest Pin 与 180 项运行依赖已核对。liu-bigpc 的包路径、应用菜单和 Ctrl+Alt+K 经配置求值指向 0.1.32。工作站由用户自行 rerun。
