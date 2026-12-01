@@ -784,3 +784,7 @@ PC 原生 WebKit 验证 Alt+J 和 Alt+K 在两个 Helix 之间连续循环。Cac
 ## 知识卡 0.1.30
 
 标签快捷页在隔离原生 WebKit 验证全量目录、组合查询、旧 a-fastboot 入口和 Tag Browser 打开。Cachix 签名、专用 latest Pin 和 PC 运行依赖均核对。liu-bigpc 完整系统及 Home Manager 构建通过，应用菜单与 Ctrl+Alt+K 指向 0.1.30。用户自行 rerun。
+
+## 知识卡 0.1.31
+
+待办粗分段和标签侧栏在隔离原生 WebKit 验证通过。Cachix 签名、专用 latest Pin 和 PC 运行依赖均已核对。liu-bigpc 完整系统与 Home Manager 构建通过，应用菜单和 Ctrl+Alt+K 指向 0.1.31。用户自行 rerun。
