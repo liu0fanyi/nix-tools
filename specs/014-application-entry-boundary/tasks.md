@@ -772,3 +772,7 @@ PC 原生 WebKit 验证 Alt+J 和 Alt+K 在两个 Helix 之间连续循环。Cac
 ## 知识卡 0.1.27
 
 原生 WebKit 在 960×403 视口验证右侧原图限高、滚轮到达正文、快捷键滚动到焦点及保存栏保持可见。Cachix 签名、专用 latest Pin、完整系统和 Home Manager 候选均核对通过，菜单和 Ctrl+Alt+K 指向 0.1.27。运行依赖与已验证的 0.1.26 一致，用户自行 rerun。
+
+## 知识卡 0.1.28
+
+待办与 a-fastboot 快捷入口在隔离原生 WebKit 验证。Cachix 签名和专用 latest Pin 已核对，运行依赖与 0.1.27 一致。当前 liu-bigpc 完整系统和 Home Manager 候选构建通过，菜单和 Ctrl+Alt+K 均指向新包。用户自行 rerun。
