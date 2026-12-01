@@ -776,3 +776,7 @@ PC 原生 WebKit 验证 Alt+J 和 Alt+K 在两个 Helix 之间连续循环。Cac
 ## 知识卡 0.1.28
 
 待办与 a-fastboot 快捷入口在隔离原生 WebKit 验证。Cachix 签名和专用 latest Pin 已核对，运行依赖与 0.1.27 一致。当前 liu-bigpc 完整系统和 Home Manager 候选构建通过，菜单和 Ctrl+Alt+K 均指向新包。用户自行 rerun。
+
+## 知识卡 0.1.29
+
+待办排序、改名和新版状态及进度在隔离 WebKit 验证。Cachix 签名和专用 latest Pin 已核对，运行依赖与 0.1.28 一致。liu-bigpc 完整系统及 Home Manager 候选已构建，菜单及 Ctrl+Alt+K 指向新版。用户自行 rerun。
