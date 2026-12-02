@@ -796,3 +796,7 @@ PC 正式包通过共用 Markdown 编辑页和签名 HTTPS 对端的隔离验收
 ## 知识卡 0.1.33
 
 PC 正式包在隔离 WebKit 验证只有 YAML 的待办正常显示 Meta，Alt+M 可重新折叠，撤销当天扣减保留早前记录。Cachix 签名、专用 latest Pin 与 180 项运行依赖已回查。liu-bigpc 的包路径、应用菜单和 Ctrl+Alt+K 经配置求值指向 0.1.33。工作站由用户自行 rerun。
+
+## 知识卡 0.1.34
+
+PC 正式包通过隔离 WebKit 复验。「记到昨天」更新今日状态，累计进度保留。Cachix 签名、专用 latest Pin 和 180 项运行依赖已核对。liu-bigpc 包路径、菜单安装声明及 Ctrl+Alt+K 经配置求值指向 0.1.34。发布剩余 0 项，工作站的系统构建和激活由用户自行 rerun。
