@@ -109,7 +109,7 @@ class EntryTests(unittest.TestCase):
 
     def test_lan_pairing_patch_preserves_installed_auth_and_other_sites(self):
         # Recreate the installed pre-mobile native candidate, without credentials.
-        native,_=entry.candidate_ingress(self.original,self.config)
+        native,_=entry.candidate_ingress(self.original,self.config,legacy_shared_routes=True)
         begin=native.index('# These fixed mobile operations')
         end=native.index('@node_peer path',begin)
         installed=native[:begin]+native[end:]
@@ -131,7 +131,7 @@ class EntryTests(unittest.TestCase):
             with self.assertRaises(ValueError):entry.lan_pairing_ingress(invalid)
 
     def test_retire_known_installed_layouts_preserves_other_sites(self):
-        native, _ = entry.candidate_ingress(self.original, self.config)
+        native, _ = entry.candidate_ingress(self.original, self.config, legacy_shared_routes=True)
         candidate, _ = entry.candidate_ingress(self.original, self.config, iroh_only=True)
         start = native.index('# These fixed mobile operations')
         end = native.index('@node_peer path', start)
@@ -140,6 +140,19 @@ class EntryTests(unittest.TestCase):
         for current in (native, pre_mobile, entry.lan_pairing_ingress(pre_mobile)):
             retired, contract = entry.retire_installed_peer_ingress(current + extra, self.original, self.config)
             self.assertEqual(retired, candidate + extra)
+            fixed, _ = entry.update_installed_workspace_ingress(current + extra, self.original, self.config)
+            auth = fixed.split('@browser_auth {', 1)[1].split('}', 1)[0]
+            signed = fixed.split('@node_shared_signed {', 1)[1].split('}', 1)[0]
+            for path in entry.SHARED_WEB_PATHS.split():
+                self.assertNotIn(path, auth)
+                self.assertIn(path, signed.split())
+            for header in entry.PEER_PROOF:
+                self.assertIn('header '+header+' *', signed)
+                self.assertIn('header_up -'+header, fixed)
+            self.assertEqual('@lan_outbound_pairing' in fixed, '@lan_outbound_pairing' in current)
+            self.assertEqual('@mobile_signed_read' in fixed, '@mobile_signed_read' in current)
+            self.assertEqual(entry.update_installed_workspace_ingress(fixed, self.original, self.config)[0], fixed)
+            self.assertEqual(entry.retire_installed_peer_ingress(fixed, self.original, self.config)[0], retired)
             self.assertEqual(contract['external_socket_roles'],
                              ['private-web', 'private-device-api', 'readonly-web'])
         for current in (native.replace('authelia:9091', 'other:9091'),

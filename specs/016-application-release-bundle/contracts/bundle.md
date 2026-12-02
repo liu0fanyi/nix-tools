@@ -29,3 +29,5 @@ check先重新核对所有绑定，真实运行后写result；只有全部必需
 - `nuc-compose.json`、`nuc-Caddyfile`、`nuc-readonly.cfg`、`nuc-startup.json` 是当前原生 NUC 配置快照。候选配置使用 `nuc-node.toml` 和 `nuc-entry.toml`。当前启动控制须绑定 Compose、Caddy 和只读代理的实际字节。
 
 接受已登记的完整旧设备布局和两种 LAN 布局。只替换已识别的 NUC 私有 Caddy 站点，重新绑定该配置的启动摘要，保留其他站点、Compose、只读代理与启动命令。报告包含输入 SHA-256、候选差异、原回退输入及 `activated: false`。预演不写配置或调用发布管理器。状态备份和实际切换仍归 Tag All 040。
+
+私有 NAS 站点的工作区名册、目录、条目及代理读取同时服务网页和已签名设备。普通网页请求须经 Authelia，再交给私有 Web socket。带完整设备签名头的请求仍按原来源和设备授权规则交给 peer socket。`/device-api` 保留外设身份核验。更新现有安装时先核对已知布局和启动控制摘要，保持其他虚拟主机及 LAN 配对状态。

@@ -5,7 +5,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'deploy/scripts'))
 import render
 
-PEER_PATHS = '/tag-api/v1/peers/identity /tag-api/v1/peers/challenge /tag-api/v1/peers/requests/incoming /tag-api/v1/peers/requests/accepted /tag-api/v1/sync/* /tag-api/v1/locations /tag-api/v1/locations/* /tag-api/v1/proxy/* /tag-api/listing /tag-api/items /tag-api/v1/inspect'
+DEDICATED_PEER_PATHS = '/tag-api/v1/peers/identity /tag-api/v1/peers/challenge /tag-api/v1/peers/requests/incoming /tag-api/v1/peers/requests/accepted /tag-api/v1/sync/*'
+SHARED_WEB_PATHS = '/tag-api/v1/locations /tag-api/v1/locations/* /tag-api/v1/proxy/* /tag-api/listing /tag-api/items /tag-api/v1/inspect'
+PEER_PATHS = DEDICATED_PEER_PATHS + ' ' + SHARED_WEB_PATHS
 UNTRUSTED = ['Remote-User', 'Remote-Groups', 'Remote-Name', 'Remote-Email', 'X-Tag-Admin-Token', 'X-Dufs-Device-Api', 'X-Dufs-Device-Provisioning']
 PEER_PROOF = ['X-Tag-Peer-Node', 'X-Tag-Peer-Time', 'X-Tag-Peer-Nonce', 'X-Tag-Peer-Signature']
 
@@ -49,7 +51,27 @@ def proxy(socket, *, authenticated=False, basic=False, discard_peer_proof=False)
     if basic: headers += ['header_up Remote-User {http.auth.user.id}', 'header_up Remote-Groups ""']
     return f'reverse_proxy {socket} {{\n' + '\n'.join(headers) + '\n}'
 
-def candidate_ingress(original, config, *, iroh_only=False):
+def separate_workspace_routes(site):
+    """Route signed peer traffic first and normal workspace reads through Web login."""
+    matcher = '@node_peer path ' + PEER_PATHS + '\n'
+    begin = site.index(matcher)
+    closing = 'respond "Not found" 404\n}\n}\n'
+    end = site.index(closing, begin) + len(closing)
+    handler = site[begin + len(matcher):end]
+    proof = '\n'.join('header ' + name + ' *' for name in PEER_PROOF)
+    signed = '@node_shared_signed {\npath ' + SHARED_WEB_PATHS + '\n' + proof + '\n}\n'
+    shared_handler = handler.replace('@node_peer', '@node_shared_signed').replace('@node_source', '@shared_source')
+    updated = (site[:begin] + '@node_peer path ' + DEDICATED_PEER_PATHS + '\n' + handler
+               + signed + shared_handler + site[end:])
+    auth = 'not path /authelia/* /device-api /device-api/* '
+    web = proxy('unix//run/tag-native/private-web.sock', authenticated=True)
+    if updated.count(auth + PEER_PATHS) != 1 or updated.count(web) != 1:
+        raise ValueError('Unknown workspace authentication or Web upstream')
+    return updated.replace(auth + PEER_PATHS, auth + DEDICATED_PEER_PATHS).replace(
+        web, proxy('unix//run/tag-native/private-web.sock', authenticated=True, discard_peer_proof=True))
+
+
+def candidate_ingress(original, config, *, iroh_only=False, legacy_shared_routes=False):
     if config['deployment']['profile'] != 'home-ipv6-cdn' or not config['features']['authelia'] or not config['features']['readonly']:
         raise ValueError('Complete authenticated NUC dual-workspace configuration required')
     if config['ports'] != {'lan':5006, 'readonly_origin':5008, 'main_origin':5009, 'http':80, 'https':443}:
@@ -150,7 +172,8 @@ handle {{
 }}
 }}
 {errors}'''
-            output.append('\n'+header+' {\n'+body+'\n}');continue
+            site = '\n'+header+' {\n'+body+'\n}'
+            output.append(site if iroh_only or legacy_shared_routes else separate_workspace_routes(site));continue
         if ':5443' in header and header.startswith('https://'):
             record('readonly')
             output.append('\n'+header+''' {
@@ -224,10 +247,10 @@ def lan_pairing_ingress(original):
     return result
 
 
-def retire_installed_peer_ingress(installed, original, config):
-    """Retire only the private site of a recognized native ingress."""
-    legacy, _ = candidate_ingress(original, config)
-    candidate, contract = candidate_ingress(original, config, iroh_only=True)
+def update_installed_workspace_ingress(installed, original, config, *, retire=False):
+    """Accept only reviewed native layouts and retain the installed enrollment policy."""
+    legacy, _ = candidate_ingress(original, config, legacy_shared_routes=True)
+    candidate, contract = candidate_ingress(original, config, iroh_only=retire)
 
     def site(text, predicate):
         matches = [block for block in blocks(text) if predicate(block.split('{', 1)[0].strip())]
@@ -243,9 +266,15 @@ def retire_installed_peer_ingress(installed, original, config):
     start = full.index('# These fixed mobile operations')
     end = full.index('@node_peer path', start)
     pre_mobile = full[:start] + full[end:]
-    allowed = {version.strip() for version in (full, pre_mobile, lan_pairing_ingress(pre_mobile))}
+    variants = (full, pre_mobile, lan_pairing_ingress(pre_mobile))
+    layouts = {version.strip(): separate_workspace_routes(version).strip() for version in variants}
     current = site(installed, private)
-    if current.strip() not in allowed:
+    if current.strip() not in layouts and current.strip() not in layouts.values():
         raise ValueError('Installed NUC private ingress differs from the reviewed native layouts')
     prefix = current[:len(current) - len(current.lstrip())]
-    return installed.replace(current, prefix + site(candidate, private).strip(), 1), contract
+    replacement = site(candidate, private).strip() if retire else layouts.get(current.strip(), current.strip())
+    return installed.replace(current, prefix + replacement, 1), contract
+
+
+def retire_installed_peer_ingress(installed, original, config):
+    return update_installed_workspace_ingress(installed, original, config, retire=True)
