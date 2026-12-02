@@ -792,3 +792,7 @@ PC 原生 WebKit 验证 Alt+J 和 Alt+K 在两个 Helix 之间连续循环。Cac
 ## 知识卡 0.1.32
 
 PC 正式包通过共用 Markdown 编辑页和签名 HTTPS 对端的隔离验收。Cachix 签名、专用 latest Pin 与 180 项运行依赖已核对。liu-bigpc 的包路径、应用菜单和 Ctrl+Alt+K 经配置求值指向 0.1.32。工作站由用户自行 rerun。
+
+## 知识卡 0.1.33
+
+PC 正式包在隔离 WebKit 验证只有 YAML 的待办正常显示 Meta，Alt+M 可重新折叠，撤销当天扣减保留早前记录。Cachix 签名、专用 latest Pin 与 180 项运行依赖已回查。liu-bigpc 的包路径、应用菜单和 Ctrl+Alt+K 经配置求值指向 0.1.33。工作站由用户自行 rerun。
