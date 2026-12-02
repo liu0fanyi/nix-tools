@@ -800,3 +800,7 @@ PC 正式包在隔离 WebKit 验证只有 YAML 的待办正常显示 Meta，Alt+
 ## 知识卡 0.1.34
 
 PC 正式包通过隔离 WebKit 复验。「记到昨天」更新今日状态，累计进度保留。Cachix 签名、专用 latest Pin 和 180 项运行依赖已核对。liu-bigpc 包路径、菜单安装声明及 Ctrl+Alt+K 经配置求值指向 0.1.34。发布剩余 0 项，工作站的系统构建和激活由用户自行 rerun。
+
+## 知识卡 0.1.35
+
+PC 正式包在隔离 WebKit 核对正文与截图校对共享一次 WASM 加载，以及正文预览字号同步。Cachix 签名、知识卡专用 latest Pin、liu-bigpc 安装包和 Ctrl+Alt+K 已核对。PC 渠道发行剩余 0 项。工作站由用户自行 rerun。
