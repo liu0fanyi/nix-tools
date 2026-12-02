@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [NAS 工作区路由已修复。已登录网页的侧栏和文件网格均已在 NUC 验证。](016-application-release-bundle/tasks.md#nas-工作区侧栏返回-http-410)
 - [T12 已实现只切换 Tag 的发布器，隔离回退通过。生产等 PC 独立 LAN UDP 入站。](016-application-release-bundle/tasks.md#t12-仅切换-tag-服务的隔离验收)
 - [Clip 大目录修复已正式发布。Linux Cachix 与 Windows 产物验收通过，Android 0.1.19 已在官网和 GitHub 镜像签名发布。](007-clipboard-release/tasks.md#延迟准备修复正式发布2026-11-26)
 - [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
@@ -43,12 +44,12 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-02 · Route authenticated NAS workspace reads to the web listener · `6ad7729`
+- 2026-11-29 · Retire the Tag peer transport through a scoped reversible release · `490ea11`
 - 2026-11-29 · Preview retirement of PC and NUC legacy peer entry points · `be3ec94`
 - 2026-11-28 · Refresh the PC candidate overview · `74e1c1e`
 - 2026-11-28 · Prevent duplicate unit ownership in the PC candidate generation · `c29ed6b`
 - 2026-11-28 · Update T12 candidate configuration overview · `e374432`
 - 2026-11-28 · Assemble Iroh-only PC and NUC candidate entry points · `aab37d0`
 - 2026-11-28 · Refresh the NUC gateway candidate summary · `20d047a`
-- 2026-11-28 · Prepare a NUC gateway that retires native HTTPS peer routes · `e80d635`
-- 2026-11-26 · Pin Knowledge Cards 0.1.27 for the PC · `bd78347`
 <!-- recent-commits:end -->
