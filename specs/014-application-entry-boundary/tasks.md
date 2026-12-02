@@ -804,3 +804,7 @@ PC 正式包通过隔离 WebKit 复验。「记到昨天」更新今日状态，
 ## 知识卡 0.1.35
 
 PC 正式包在隔离 WebKit 核对正文与截图校对共享一次 WASM 加载，以及正文预览字号同步。Cachix 签名、知识卡专用 latest Pin、liu-bigpc 安装包和 Ctrl+Alt+K 已核对。PC 渠道发行剩余 0 项。工作站由用户自行 rerun。
+
+## 知识卡 0.1.36
+
+PC 包在隔离 WebKit 验证共用 Leptos 运行、双 Helix 插入和续写。Cachix 签名、知识卡专用 latest Pin、Cachix 与 NixOS 官方缓存中的 180 项运行依赖、liu-bigpc 安装引用、应用菜单及 Ctrl+Alt+K 已核对。PC 渠道发布剩余 0 项。工作站激活由用户执行。
