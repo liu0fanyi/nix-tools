@@ -17,7 +17,7 @@ from application_nuc_ingress import retire_installed_peer_ingress, render
 from iroh_cutover_transaction import IrohTransaction, Layout
 from iroh_transport_config import condition_dropin, enable_iroh, retire_pc_peer_socket
 from native_application_release import Manager, fixed_scope
-from native_nuc_startup import load_control, lock, read_mode
+from native_nuc_startup import load_control, lock, read_mode, startup_input
 
 GATEWAY = 'tag-native-workspace.service'
 DISCOVERY = {'pc': 'dufs-plus-pc_peer-discovery_1', 'nuc': 'dufs-plus_tag-peer-discovery_1'}
@@ -186,7 +186,7 @@ class InstalledTransport:
         if not any(info.get('local') == str(address) and info.get('scope') == 'global'
                    for link in links for info in link['addr_info']):
             raise ValueError('Proposed Iroh address does not belong to the LAN interface')
-        update = {self.node: enable_iroh(private(self.node).read_text(), endpoint, interface)}
+        update = {self.node: enable_iroh(private(self.node).read_text(), endpoint, interface, keep_matching=True)}
         if self.pc:
             update[self.entry] = retire_pc_peer_socket(private(self.entry).read_text(),
                 self.root / 'sockets/peer.sock', 'liu-bigpc.local:5009')
@@ -197,7 +197,7 @@ class InstalledTransport:
         instance_path = Path(__file__).resolve().parents[1] / 'deploy/instances/home.toml'
         instance = tomllib.loads(instance_path.read_text())
         nuc_preview(private(base / 'application-compose.json').read_text(), installed,
-                    private(base / 'haproxy.readonly.cfg').read_text(), tomllib.loads(private(self.entry).read_text()),
+                    startup_input(base / 'haproxy.readonly.cfg').read_text(), tomllib.loads(private(self.entry).read_text()),
                     private(self.scope.startup_control).read_text(), instance)
         original = render.render_caddy(instance, ('fixture', '$2a$14$preview-placeholder'))
         update[self.caddy], _ = retire_installed_peer_ingress(installed, original, instance)

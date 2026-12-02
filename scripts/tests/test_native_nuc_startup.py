@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).parents[1]))
 from native_nuc_startup import compose_action,unit_dropins,dispatch,read_inventory,host_environment
 sys.path.insert(0,str(Path(__file__).parent))
@@ -19,6 +20,24 @@ class Startup(Guard):
         for name,value in [('startup.lock',''),('startup-mode','native\n')]:
             (self.root/name).write_text(value);(self.root/name).chmod(0o600)
         self.calls=[]
+    def test_only_the_fixed_routing_bind_mount_can_be_world_readable(self):
+        from native_nuc_startup import startup_input
+        routing = self.root / 'haproxy.readonly.cfg'
+        private = self.root / 'private.conf'
+        for target in (routing, private):
+            target.write_text('fixture')
+            target.chmod(0o644)
+        with patch('native_nuc_startup.CONTROL',self.root / 'control.json'):
+            self.assertEqual(startup_input(routing), routing)
+            with self.assertRaises(ValueError): startup_input(private)
+            routing.chmod(0o664)
+            with self.assertRaises(ValueError): startup_input(routing)
+            routing.unlink()
+            routing.symlink_to(private)
+            with self.assertRaises(ValueError): startup_input(routing)
+            private.chmod(0o600)
+            self.assertEqual(startup_input(private), private)
+
     def invoke(self,argv,check=True,capture_output=True):
         import json
         self.calls.append(argv)

@@ -5,10 +5,10 @@ import re
 import tomllib
 
 
-def enable_iroh(content, endpoint, interface):
+def enable_iroh(content, endpoint, interface, *, keep_matching=False):
     config = tomllib.loads(content)
     pairing = config.get('pairing', {})
-    if pairing.get('enabled') is not True or 'lan_candidate' in pairing:
+    if pairing.get('enabled') is not True:
         raise ValueError('Expected an enabled legacy pairing configuration')
     if config.get('sync', {}).get('require_signatures') is not True:
         raise ValueError('Expected an existing signed sync configuration')
@@ -20,6 +20,11 @@ def enable_iroh(content, endpoint, interface):
     if not re.fullmatch('[a-zA-Z0-9_.-]{1,15}', interface):
         raise ValueError('An explicit LAN interface is required')
     candidate = {'bind': endpoint, 'interface': interface, 'advertise': True}
+    if 'lan_candidate' in pairing:
+        existing = pairing['lan_candidate']
+        if keep_matching and isinstance(existing, dict) and existing == candidate and existing['advertise'] is True:
+            return content
+        raise ValueError('Existing Iroh configuration differs from the reviewed cutover')
     added = '\n[pairing.lan_candidate]\n' + ''.join(
         f'{key} = {json.dumps(value)}\n' for key, value in candidate.items()
     )

@@ -26,6 +26,17 @@ class TransportConfig(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 enable_iroh(invalid, '192.168.1.10:51844', 'enp0s1')
 
+    def test_retirement_preserves_only_the_exact_existing_signed_configuration(self):
+        address = '192.168.1.10:51844'
+        existing = enable_iroh(self.old, address, 'enp0s1') + '# deployed before retirement\n'
+        self.assertEqual(enable_iroh(existing, address, 'enp0s1', keep_matching=True), existing)
+        for invalid in (existing.replace(address, '192.168.1.12:51844'),
+                        existing.replace('enp0s1', 'enp0s2'), existing.replace('advertise = true', 'advertise = 1'),
+                        existing.replace('advertise = true', 'advertise = false'), existing + 'new_option = true\n',
+                        existing.replace('require_signatures = true', 'require_signatures = false')):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                enable_iroh(invalid, address, 'enp0s1', keep_matching=True)
+
     def test_missing_or_non_lan_bind_refused(self):
         for endpoint in ('0.0.0.0:51844', '127.0.0.1:51844', '224.0.0.1:51844',
                          '192.168.1.10:0', '192.168.1.10:65536', '192.168.1.10:broken'):

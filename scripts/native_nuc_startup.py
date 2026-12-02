@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shlex
 import socket
+import stat
 import subprocess
 import sys
 from native_nuc_bundle import UNITS,digest
@@ -95,13 +96,24 @@ def read_mode(root):
     return value
 
 
+def startup_input(path):
+    path = Path(path)
+    # The uid-99 HAProxy process reads this routing-only bind mount at mode 0644.
+    if path == CONTROL.with_name('haproxy.readonly.cfg'):
+        info = path.lstat()
+        if stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid() and stat.S_IMODE(info.st_mode) == 0o644:
+            return path
+    private_file(path)
+    return path
+
+
 def load_control(path=CONTROL):
     private_file(path);config=json.loads(path.read_text())
     if config['root']!=str(ROOT) or config['hostname']!='nuc' or config['uid']!=1000:
         raise ValueError('Only the fixed NUC installation is supported')
     if socket.gethostname()!='nuc' or os.getuid()!=1000:raise ValueError('Wrong runtime host/user')
     for name,sha in config['files'].items():
-        private_file(name)
+        startup_input(name)
         if digest(name)!=sha:raise ValueError('Pinned startup input changed')
     argv=config['compose']
     if not argv or argv[:2]!=['podman','compose'] or '--env-file' not in argv or '-f' not in argv:
