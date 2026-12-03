@@ -1,4 +1,4 @@
 interface:
   display_name: "项目总纲"
-  short_description: "联动 Spec 维护项目 Markdown 总纲与 Git 最近变化，核对后镜像至 NUC"
-  default_prompt: "使用 $work-progress 对照当前 Spec 更新项目总纲和最近提交，再核对边界并同步到 NUC。"
+  short_description: "对照 Spec 和验收证据维护项目总纲、待办表、Bug 表与 Git 最近变化"
+  default_prompt: "使用 $work-progress 核对原任务、反馈和交接，更新项目总纲的待办表、Bug 表与最近变化。"
