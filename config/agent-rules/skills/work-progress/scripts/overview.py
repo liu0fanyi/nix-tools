@@ -1,15 +1,24 @@
 #!/usr/bin/env python3
 """Maintain a repository overview and publish only its Markdown reading entry."""
 import argparse
+from datetime import date
+import fcntl
+import json
+import os
 from pathlib import Path, PurePosixPath
 import posixpath
 import re
 import shlex
 import subprocess
+import sys
 import tempfile
 
 START = "<!-- recent-commits:start -->"
 END = "<!-- recent-commits:end -->"
+TABLES = {"tasks": "待办", "bugs": "Bug"}
+COLUMNS = ("日期", "条目", "状态", "下一步")
+NO_DATE = "—"
+ROW_ID = re.compile(r" <!-- progress-id:([a-z0-9][a-z0-9_-]*) -->$")
 
 
 def repository(path):
@@ -35,9 +44,8 @@ def recent(root):
         # Display commit subjects as text; do not interpret Markdown or HTML.
         subject = re.sub(r"([\\`*_{}\[\]()<>#!|])", r"\\\1", subject)
         rows.append(f"- {date} · {subject} · `{sha}`")
-        if len(rows) == 8:
-            break
-    return "\n".join(rows) or "- 尚无可显示的功能提交。"
+    rows.sort(key=lambda row: row[2:12], reverse=True)
+    return "\n".join(rows[:8]) or "- 尚无可显示的功能提交。"
 
 
 def refreshed(root, text):
@@ -46,6 +54,146 @@ def refreshed(root, text):
     before, rest = text.split(START)
     _, after = rest.split(END)
     return before + START + "\n" + recent(root) + "\n" + END + after
+
+
+def markdown_row(cells):
+    return "| " + " | ".join(cells) + " |"
+
+
+def split_row(line):
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
+
+
+def checked_date(value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError("Use YYYY-MM-DD for the recorded date")
+    return date.fromisoformat(value).isoformat()
+
+
+def incoming_row(record):
+    required = {"date", "title", "status", "next"}
+    if not isinstance(record, dict) or not required <= record.keys() or record.keys() - required - {"link", "id"}:
+        raise ValueError("Each row needs date, title, status and next, with optional link and id")
+    if any(not isinstance(value, str) or not value.strip() or len(value.splitlines()) != 1
+           for value in record.values()):
+        raise ValueError("Every row field must be nonempty single-line text")
+    title = record["title"].strip()
+    label = re.sub(r"([\\\[\]|<>])", r"\\\1", title)
+    link = record.get("link")
+    if link:
+        if re.search(r"[\s()|<>\\]", link) or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", link) and not link.startswith(("https://", "http://")):
+            raise ValueError("Use a relative spec link or an HTTP(S) link")
+        label = f"[{label}]({link})"
+    key = record.get("id")
+    if key:
+        marker = ROW_ID.fullmatch(f" <!-- progress-id:{key} -->")
+        if not marker:
+            raise ValueError("Use lowercase letters, digits, underscores or hyphens for id")
+        label += marker[0]
+    cells = [checked_date(record["date"]), label]
+    cells.extend(record[field].strip().replace("|", r"\|") for field in ("status", "next"))
+    return key, title, cells
+
+
+def row_identity(label):
+    marker = ROW_ID.search(label)
+    if marker:
+        label = label[:marker.start()]
+    link = re.match(r"^\[((?:\\.|[^\\\]])*)\]\(", label)
+    title = re.sub(r"\\([\\\[\]|<>])", r"\1", link[1] if link else label)
+    return marker[1] if marker else None, title
+
+
+def update_table(text, heading, records):
+    sections = list(re.finditer(r"^## " + re.escape(heading) + r"[ \t]*$", text, re.M))
+    if not sections:
+        recent_heading = re.search(r"^## 最近变化[ \t]*$", text, re.M)
+        if not recent_heading:
+            raise ValueError("Missing overview section: " + heading)
+        position = recent_heading.start()
+        text = text[:position] + f"## {heading}\n\n" + text[position:]
+        return update_table(text, heading, records)
+    if len(sections) != 1:
+        raise ValueError("Expected one section: " + heading)
+    start = sections[0].end()
+    following = re.search(r"^## ", text[start:], re.M)
+    end = start + following.start() if following else len(text)
+    section = text[start:end]
+    tables = list(re.finditer(r"(?:^\|[^\n]*\|[ \t]*\n?)+", section, re.M))
+    if len(tables) > 1:
+        raise ValueError("Expected one overview table in " + heading)
+    rows = []
+    if tables:
+        table = tables[0]
+        header, separator, *body = map(split_row, table[0].splitlines())
+        if tuple(header) not in (COLUMNS, COLUMNS[1:]) or len(separator) != len(header):
+            raise ValueError("Unexpected overview columns in " + heading)
+        if any(len(row) != len(header) for row in body):
+            raise ValueError("Malformed overview row in " + heading)
+        rows = [[NO_DATE, *row] for row in body] if len(header) == 3 else body
+        for row in rows:
+            if row[0] != NO_DATE:
+                checked_date(row[0])
+
+    for record in records:
+        key, title, cells = incoming_row(record)
+        identities = [row_identity(row[1]) for row in rows]
+        matches = [i for i, (row_key, _) in enumerate(identities) if key and key == row_key]
+        if not matches:
+            matches = [i for i, (row_key, row_title) in enumerate(identities)
+                       if title == row_title and (not key or not row_key)]
+        if len(matches) > 1:
+            raise ValueError("Ambiguous overview row: " + title)
+        if matches:
+            index = matches[0]
+            old_key, _ = identities[index]
+            if old_key and not key:
+                cells[1] += f" <!-- progress-id:{old_key} -->"
+            rows[index] = cells
+        else:
+            rows.append(cells)
+    rows.sort(key=lambda row: "" if row[0] == NO_DATE else row[0], reverse=True)
+    rendered = "\n".join(map(markdown_row, (COLUMNS, ("---",) * len(COLUMNS), *rows))) + "\n"
+    if tables:
+        section = section[:table.start()] + rendered + section[table.end():]
+    else:
+        if section.strip() == "暂无已登记项":
+            section = ""
+        section = section.rstrip() + "\n\n" + rendered + "\n"
+    return text[:start] + section + text[end:]
+
+
+def with_updates(root, text, updates):
+    if not isinstance(updates, dict) or not updates.keys() <= TABLES.keys():
+        raise ValueError("Use a JSON object with tasks and/or bugs arrays")
+    for key, heading in TABLES.items():
+        if key in updates:
+            if not isinstance(updates[key], list):
+                raise ValueError(f"{key} must be an array")
+            text = update_table(text, heading, updates[key])
+    return refreshed(root, text)
+
+
+def apply_updates(root, source, updates):
+    # Lock the directory, whose identity remains stable across atomic replacement.
+    lock = os.open(source.parent, os.O_RDONLY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        original = source.read_text()
+        result = with_updates(root, original, updates)
+        reading_entry(root, result)
+        if result != original:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=source.parent, delete=False) as temp:
+                pending = Path(temp.name)
+                try:
+                    temp.write(result)
+                    temp.flush()
+                    pending.chmod(0o644)
+                    pending.replace(source)
+                finally:
+                    pending.unlink(missing_ok=True)
+    finally:
+        os.close(lock)
 
 
 def reading_entry(root, text):
@@ -70,7 +218,7 @@ PROJECTS_ROOT = "/home/liou/dufs-lan/projects"
 
 
 def registrations():
-    data = __import__("json").loads(REGISTRY.read_text())
+    data = json.loads(REGISTRY.read_text())
     if data["remote_host"] != "liou@nuc.local" or data["remote_root"] != PROJECTS_ROOT:
         raise ValueError("Unexpected project publication registry")
     names = [p["name"] for p in data["projects"]]
@@ -216,11 +364,14 @@ def main():
     parser.add_argument("--repo", required=True)
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--entry", action="store_true", help="Render the current overview with project-root links")
-    group.add_argument("--write", action="store_true", help="Refresh only the local recent-commit section")
+    group.add_argument("--write", action="store_true", help="Update the local overview and refresh recent commits")
     group.add_argument("--publish", action="store_true", help="Publish only README.md to an explicit project mirror")
     parser.add_argument("--remote-dir")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--updates", help="JSON file with tasks/bugs arrays, or - for stdin (requires --write)")
     args = parser.parse_args()
+    if args.updates and not args.write:
+        parser.error("--updates requires --write")
     try:
         root, source = repository(args.repo)
         text = source.read_text()
@@ -229,12 +380,14 @@ def main():
         elif args.publish:
             publish(root, text, args.remote_dir, args.dry_run)
         else:
-            result = refreshed(root, text)
-            reading_entry(root, result)  # Validate all local overview links before writing.
+            updates = {}
+            if args.updates:
+                updates = json.load(sys.stdin) if args.updates == "-" else json.loads(Path(args.updates).read_text())
             if args.write and not args.dry_run:
-                source.write_text(result)
-                source.chmod(0o644)
+                apply_updates(root, source, updates)
             else:
+                result = with_updates(root, text, updates)
+                reading_entry(root, result)
                 print(result, end="")
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, str(error) + "\n")
