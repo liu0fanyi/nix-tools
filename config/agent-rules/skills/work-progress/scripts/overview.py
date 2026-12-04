@@ -19,6 +19,7 @@ TABLES = {"tasks": "待办", "bugs": "Bug"}
 COLUMNS = ("日期", "条目", "状态", "下一步")
 NO_DATE = "—"
 ROW_ID = re.compile(r" <!-- progress-id:([a-z0-9][a-z0-9_-]*) -->$")
+ROW_LINK = re.compile(r"^\[((?:\\.|[^\\\]])*)\](?=\()")
 
 
 def repository(path):
@@ -99,7 +100,7 @@ def row_identity(label):
     marker = ROW_ID.search(label)
     if marker:
         label = label[:marker.start()]
-    link = re.match(r"^\[((?:\\.|[^\\\]])*)\]\(", label)
+    link = ROW_LINK.match(label)
     title = re.sub(r"\\([\\\[\]|<>])", r"\1", link[1] if link else label)
     return marker[1] if marker else None, title
 
@@ -147,8 +148,12 @@ def update_table(text, heading, records):
         if matches:
             index = matches[0]
             old_key, _ = identities[index]
-            if old_key and not key:
-                cells[1] += f" <!-- progress-id:{old_key} -->"
+            old_label = ROW_ID.sub("", rows[index][1])
+            if "link" not in record and (link := ROW_LINK.match(old_label)):
+                label = ROW_ID.sub("", cells[1])
+                cells[1] = f"[{label}]{old_label[link.end():]}"
+            if row_key := key or old_key:
+                cells[1] = ROW_ID.sub("", cells[1]) + f" <!-- progress-id:{row_key} -->"
             rows[index] = cells
         else:
             rows.append(cells)
