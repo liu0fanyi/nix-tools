@@ -93,6 +93,34 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual(result, overview.with_updates(self.root, result, update))
         self.assertIn("修复编辑器跳动", result)
 
+    def test_closed_bugs_sort_last_and_preserve_links_when_reopened(self):
+        example = {"date": "2026-12-01", "next": "核对", "link": "001-demo/tasks.md"}
+        active = dict(example, title="仍待观察", status="已验收，观察")
+        fixed = dict(example, date="2026-12-03", id="fixed", title="已验收项", status="已验收")
+        closed = dict(example, date="2026-12-02", title="已关闭项", status="已关闭")
+        planned = dict(example, title="待办完成", status="已验收")
+        result = overview.with_updates(self.root, self.text, {"bugs": [closed, active, fixed], "tasks": [planned]})
+        lines = {title: next(line for line in result.splitlines() if title in line)
+                 for title in ("仍待观察", "已验收项", "已关闭项", "待办完成")}
+        self.assertLess(result.index(lines["仍待观察"]), result.index(lines["已验收项"]))
+        self.assertLess(result.index(lines["已验收项"]), result.index(lines["已关闭项"]))
+        for title in ("已验收项", "已关闭项"):
+            self.assertEqual(lines[title].count(overview.MUTED_CELL), 4)
+            self.assertIn(f"[{title}](001-demo/tasks.md)", lines[title])
+        for title in ("仍待观察", "待办完成"):
+            self.assertNotIn(overview.MUTED_CELL, lines[title])
+        self.assertEqual(result, overview.with_updates(self.root, result, {}))
+        self.assertIn("[已验收项](specs/001-demo/tasks.md)", overview.reading_entry(self.root, result))
+
+        reopened = {key: value for key, value in fixed.items() if key != "link"}
+        reopened["status"] = "待复验"
+        result = overview.with_updates(self.root, result, {"bugs": [reopened]})
+        accepted_line = next(line for line in result.splitlines() if "已验收项" in line)
+        self.assertNotIn(overview.MUTED_CELL, accepted_line)
+        self.assertIn("[已验收项](001-demo/tasks.md)", accepted_line)
+        self.assertEqual(result.count("progress-id:fixed"), 1)
+        self.assertLess(result.index("已验收项"), result.index("仍待观察"))
+
     def test_upsert_uses_id_across_renames_and_title_across_link_changes(self):
         record = {"id": "editor-jump", "date": "2026-12-04", "title": "编辑器跳动",
                   "status": "已登记", "next": "查证", "link": "001-demo/tasks.md"}

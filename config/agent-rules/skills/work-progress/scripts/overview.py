@@ -18,6 +18,9 @@ END = "<!-- recent-commits:end -->"
 TABLES = {"tasks": "待办", "bugs": "Bug"}
 COLUMNS = ("日期", "条目", "状态", "下一步")
 NO_DATE = "—"
+CLOSED_BUG_STATES = {"已关闭", "已验收", "已结项"}
+MUTED_CELL = '<span style="opacity:0.68;filter:grayscale(1)">'
+CELL_END = "</span>"
 ROW_ID = re.compile(r" <!-- progress-id:([a-z0-9][a-z0-9_-]*) -->$")
 ROW_LINK = re.compile(r"^\[((?:\\.|[^\\\]])*)\](?=\()")
 
@@ -106,8 +109,11 @@ def row_identity(label):
 
 
 def update_table(text, heading, records):
+    is_bug_table = heading == TABLES["bugs"]
     sections = list(re.finditer(r"^## " + re.escape(heading) + r"[ \t]*$", text, re.M))
     if not sections:
+        if records is None:
+            return text
         recent_heading = re.search(r"^## 最近变化[ \t]*$", text, re.M)
         if not recent_heading:
             raise ValueError("Missing overview section: " + heading)
@@ -132,11 +138,20 @@ def update_table(text, heading, records):
         if any(len(row) != len(header) for row in body):
             raise ValueError("Malformed overview row in " + heading)
         rows = [[NO_DATE, *row] for row in body] if len(header) == 3 else body
+        if is_bug_table:
+            rows = [
+                [cell[len(MUTED_CELL):-len(CELL_END)]
+                 if cell.startswith(MUTED_CELL) and cell.endswith(CELL_END) else cell
+                 for cell in row]
+                for row in rows
+            ]
         for row in rows:
             if row[0] != NO_DATE:
                 checked_date(row[0])
+    elif records is None:
+        return text
 
-    for record in records:
+    for record in records or ():
         key, title, cells = incoming_row(record)
         identities = [row_identity(row[1]) for row in rows]
         matches = [i for i, (row_key, _) in enumerate(identities) if key and key == row_key]
@@ -157,7 +172,16 @@ def update_table(text, heading, records):
             rows[index] = cells
         else:
             rows.append(cells)
-    rows.sort(key=lambda row: "" if row[0] == NO_DATE else row[0], reverse=True)
+    rows.sort(key=lambda row: (
+        not is_bug_table or row[2] not in CLOSED_BUG_STATES,
+        "" if row[0] == NO_DATE else row[0],
+    ), reverse=True)
+    if is_bug_table:
+        rows = [
+            [f"{MUTED_CELL}{cell}{CELL_END}" for cell in row]
+            if row[2] in CLOSED_BUG_STATES else row
+            for row in rows
+        ]
     rendered = "\n".join(map(markdown_row, (COLUMNS, ("---",) * len(COLUMNS), *rows))) + "\n"
     if tables:
         section = section[:table.start()] + rendered + section[table.end():]
@@ -176,6 +200,8 @@ def with_updates(root, text, updates):
             if not isinstance(updates[key], list):
                 raise ValueError(f"{key} must be an array")
             text = update_table(text, heading, updates[key])
+        elif key == "bugs":
+            text = update_table(text, heading, None)
     return refreshed(root, text)
 
 
