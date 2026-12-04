@@ -70,6 +70,75 @@ class OverviewTests(unittest.TestCase):
             overview.publish(self.root, self.text, overview.PROJECTS_ROOT, True)
             self.assertTrue(all(call.args[0][0] == "git" for call in run.call_args_list))
 
+    def update(self, payload, *flags):
+        return subprocess.run([
+            "python3", str(source.resolve()), "--repo", str(self.root), "--write", "--updates", "-", *flags
+        ], input=json.dumps(payload), capture_output=True, text=True)
+
+    def test_updates_convert_legacy_rows_and_sort_by_recorded_date(self):
+        content = ("## Bug\n\n| 条目 | 状态 | 下一步 |\n| --- | --- | --- |\n"
+                   "| [历史条目](001-demo/tasks.md) | 待核对 | 原有内容 |\n\n")
+        text = self.text.replace("## 最近变化", content + "## 最近变化")
+        old = {"date": "2026-11-08", "title": "较早", "status": "待复现", "next": "打开文件"}
+        new = {"date": "2026-12-04", "title": "今天", "status": "已登记", "next": "看 A|B",
+               "link": "001-demo/tasks.md"}
+        update = {"bugs": [old, new], "tasks": [new]}
+        result = overview.with_updates(self.root, text, update)
+        self.assertIn("## 待办", result)
+        self.assertIn("| 日期 | 条目 | 状态 | 下一步 |", result)
+        bug = result.split("## Bug\n", 1)[1].split("\n## ", 1)[0]
+        self.assertLess(bug.index("2026-12-04"), bug.index("2026-11-08"))
+        self.assertIn(r"| 2026-12-04 | [今天](001-demo/tasks.md) | 已登记 | 看 A\|B |", bug)
+        self.assertIn("| — | [历史条目](001-demo/tasks.md) | 待核对 | 原有内容 |", bug)
+        self.assertEqual(result, overview.with_updates(self.root, result, update))
+        self.assertIn("修复编辑器跳动", result)
+
+    def test_upsert_uses_id_across_renames_and_title_across_link_changes(self):
+        record = {"id": "editor-jump", "date": "2026-12-04", "title": "编辑器跳动",
+                  "status": "已登记", "next": "查证", "link": "001-demo/tasks.md"}
+        initial = overview.with_updates(self.root, self.text, {"bugs": [record]})
+        completed = dict(record, title="编辑器位置跳动", status="已关闭", link="001-demo/tasks.md#复验")
+        result = overview.with_updates(self.root, initial, {"bugs": [completed]})
+        self.assertEqual(result.count("progress-id:editor-jump"), 1)
+        self.assertNotIn("[编辑器跳动]", result)
+        without_id = {k: v for k, v in completed.items() if k != "id"}
+        without_id["link"] = "001-demo/tasks.md#另一次复验"
+        result = overview.with_updates(self.root, result, {"bugs": [without_id]})
+        self.assertEqual(result.count("progress-id:editor-jump"), 1)
+        self.assertIn("另一次复验", result)
+
+    def test_cli_updates_preview_validation_and_atomic_write(self):
+        overview_path = self.root / "specs/README.md"
+        before = overview_path.read_bytes()
+        record = {"title": "问题", "status": "待处理", "next": "打开原文",
+                  "date": "2026-12-04", "link": "001-demo/tasks.md"}
+        dry_run = self.update({"bugs": [record]}, "--dry-run")
+        self.assertEqual(dry_run.returncode, 0, dry_run.stderr)
+        self.assertIn("| 2026-12-04 | [问题]", dry_run.stdout)
+        self.assertEqual(overview_path.read_bytes(), before)
+        for invalid in (dict(record, date="2026-02-31"), dict(record, link="missing.md")):
+            self.assertNotEqual(self.update({"bugs": [record, invalid]}).returncode, 0)
+            self.assertEqual(overview_path.read_bytes(), before)
+        self.assertEqual(self.update({"bugs": [record]}).returncode, 0)
+        self.assertEqual(overview_path.read_text(), dry_run.stdout)
+
+    def test_two_update_commands_preserve_both_rows(self):
+        invocations = []
+        for title in ("并行甲", "并行乙"):
+            payload = {"bugs": [{"date": "2026-12-04", "title": title, "status": "待处理", "next": "复验"}]}
+            proc = subprocess.Popen([
+                "python3", str(source.resolve()), "--repo", str(self.root), "--write", "--updates", "-"
+            ], stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            proc.stdin.write(json.dumps(payload))
+            proc.stdin.close()
+            invocations.append(proc)
+        for proc in invocations:
+            self.assertEqual(proc.wait(timeout=10), 0, proc.stderr.read())
+            proc.stderr.close()
+        text = (self.root / "specs/README.md").read_text()
+        self.assertIn("并行甲", text)
+        self.assertIn("并行乙", text)
+
     def test_publish_is_only_named_overview_and_index_no_delete_with_checksum(self):
         calls = []
         actual_run = subprocess.run

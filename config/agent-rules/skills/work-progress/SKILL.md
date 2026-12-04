@@ -12,8 +12,8 @@ description: 对照原始反馈、所属 Spec 和验收回执维护项目总纲�
 
 1. 读适用 AGENTS、constitution、相关 Spec、当前工作树和上版总纲。收到待跟进的反馈、延期决定或会话交接时，在所属 Spec 的任务或问题记录当场登记，沿用原编号或标题锚点，留下原始出处、已有证据、下一步或启动条件。交接还需核对原分支、实际合入及发行输入。
 2. 收尾逐条对照上版未关闭项、本轮反馈与延期决定、所属任务和最新回执。一张卡的不同问题分别查证。区分已实现、已上线和用户验收通过；证据冲突或缺失时标为待核对。每个未关闭项应在表中可查，或由一行链接到逐项清单。只有凭对应回执关闭、按明确决定取消或已迁移且原位置可追溯时，才从原表移除。阶段结项不关闭跨阶段事项。
-3. 更新本仓 **specs/README.md** 的当前情况、待办表、Bug 表与最近变化。当前情况保留两三条实际状态。待办表列开发、交付、测量与待验收；Bug 表列产品故障和待复现问题。每行采用「原条目｜状态｜下一步」，优先显示近期可执行项和日常阻塞项。共用下一步的条目可合并展示，保留原编号或链接。完整细节留在所属 Spec；未核到的范围明确说明。
-4. 先提交已核对的源码和任务更新，再用工具刷新最多八条 Git 最近变化并提交总纲。只提交当前任务文件，保留无关改动。按所属仓现有策略推送，不为追最新文档哈希反复提交。
+3. 更新本仓 **specs/README.md** 的当前情况、待办表和 Bug 表。当前情况保留两三条实际状态，完整细节留在所属 Spec。用户指定阅读的总纲在另一仓或另一工作树时，核对实际文件，在该页登记指向权威条目的引用并核对两处状态。
+4. 先提交已核对的源码和任务更新，再用 `overview.py --write --updates` 合并本次待办和 Bug，更新最近的八条 Git 变化并提交总纲。脚本按登记日期倒序，未核实日期的旧项显示「—」。修改既有项时沿用原登记日期和条目名，可用固定 `id` 对应改名项。只提交当前任务文件，保留无关改动。按所属仓现有策略推送。
 5. 发布阅读镜像前先预演，发布后核验 checksum、目标与权限。只维护当前修改项目；批量更新限于用户确认的范围。
 
 ```markdown
@@ -24,15 +24,15 @@ description: 对照原始反馈、所属 Spec 和验收回执维护项目总纲�
 
 ## 待办
 
-| 条目 | 状态 | 下一步 |
-| --- | --- | --- |
-| [原任务](NNN-feature/tasks.md#验收) | 待验收 | 启动条件及要核对的结果 |
+| 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- |
+| YYYY-MM-DD | [原任务](NNN-feature/tasks.md#验收) | 待验收 | 启动条件及要核对的结果 |
 
 ## Bug
 
-| 条目 | 状态 | 下一步 |
-| --- | --- | --- |
-| [原问题](NNN-feature/issues.md#问题标题) | 待复现 | 影响入口及要保留的证据 |
+| 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- |
+| YYYY-MM-DD | [原问题](NNN-feature/issues.md#问题标题) | 待复现 | 影响入口及要保留的证据 |
 
 ## 最近变化
 <!-- recent-commits:start -->
@@ -49,12 +49,12 @@ description: 对照原始反馈、所属 Spec 和验收回执维护项目总纲�
 
 ```bash
 python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --write --dry-run
-python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --write
+python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --write --updates <本次更新.json>
 python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --publish --dry-run
 python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --publish
 ```
 
-`--write` 只填本地最近变化；当前情况和两张表由 Agent 按上面的来源对照维护。
+`--updates` 接收 `tasks` 和 `bugs` 数组，字段为 `date`（YYYY-MM-DD）、`title`、`status`、`next`，可加 `link` 和 `id`。本次无变化的数组可省略。`--updates -` 从标准输入读取，`--dry-run` 输出预览。只传 `--write` 时刷新 Git 最近变化。
 发布只写 `liou@nuc.local:/home/liou/dufs-lan/projects/<登记名>.md` 与同目录 README.md 索引；共享目录永不使用 --delete，不运行 NUC Git。不复制整个 specs/docs/.git、源码、用户文件、配置、凭据或运行产物。
 本地引用保留相对路径，发布阅读版转换为现有远程仓的精确提交链接；本地未提交文件或无远程时退化为文字，不虚构 URL。公开/私有策略未确认时不建远程。
 
