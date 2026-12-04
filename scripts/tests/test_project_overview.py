@@ -107,6 +107,21 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual(result.count("progress-id:editor-jump"), 1)
         self.assertIn("另一次复验", result)
 
+    def test_omitted_link_preserves_existing_references_across_updates(self):
+        record = {"id": "editor-jump", "date": "2026-12-04", "title": "编辑器跳动",
+                  "status": "已登记", "next": "查证", "link": "001-demo/tasks.md"}
+        initial = overview.with_updates(self.root, self.text, {"bugs": [record]})
+        initial = initial.replace("tasks.md) <!-- progress-id:", "tasks.md)／[复验](001-demo/tasks.md#复验) <!-- progress-id:")
+        without_link = {key: value for key, value in record.items() if key != "link"}
+        renamed = dict(without_link, title="编辑器位置跳动", status="待复现")
+        result = overview.with_updates(self.root, initial, {"bugs": [renamed]})
+        self.assertIn("[编辑器位置跳动](001-demo/tasks.md)／[复验](001-demo/tasks.md#复验)", result)
+        update_status = {key: value for key, value in renamed.items() if key != "id"}
+        result = overview.with_updates(self.root, result, {"bugs": [dict(update_status, status="已确认")]})
+        self.assertIn("[编辑器位置跳动](001-demo/tasks.md)／[复验](001-demo/tasks.md#复验)", result)
+        self.assertEqual(result.count("progress-id:editor-jump"), 1)
+        self.assertIn("| 已确认 |", result)
+
     def test_cli_updates_preview_validation_and_atomic_write(self):
         overview_path = self.root / "specs/README.md"
         before = overview_path.read_bytes()

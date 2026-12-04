@@ -54,7 +54,7 @@ python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --p
 python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --publish
 ```
 
-`--updates` 接收 `tasks` 和 `bugs` 数组，字段为 `date`（YYYY-MM-DD）、`title`、`status`、`next`，可加 `link` 和 `id`。本次无变化的数组可省略。`--updates -` 从标准输入读取，`--dry-run` 输出预览。只传 `--write` 时刷新 Git 最近变化。
+`--updates` 接收 `tasks` 和 `bugs` 数组，字段为 `date`（YYYY-MM-DD）、`title`、`status`、`next`，可加 `link` 和 `id`。更新既有条目时省略 `link` 会保留原链接。本次无变化的数组可省略。`--updates -` 从标准输入读取，`--dry-run` 输出预览。只传 `--write` 时刷新 Git 最近变化。
 发布只写 `liou@nuc.local:/home/liou/dufs-lan/projects/<登记名>.md` 与同目录 README.md 索引；共享目录永不使用 --delete，不运行 NUC Git。不复制整个 specs/docs/.git、源码、用户文件、配置、凭据或运行产物。
 本地引用保留相对路径，发布阅读版转换为现有远程仓的精确提交链接；本地未提交文件或无远程时退化为文字，不虚构 URL。公开/私有策略未确认时不建远程。
 
