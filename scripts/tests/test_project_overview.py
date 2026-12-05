@@ -289,6 +289,15 @@ class OverviewTests(unittest.TestCase):
     def test_worktree_alias_cannot_overwrite_primary_summary(self):
         with self.assertRaises(ValueError):
             overview.registered(self.root / "alias")
+
+    def test_unlisted_linked_worktree_reports_owning_project_and_nuc_mirror(self):
+        with tempfile.TemporaryDirectory() as temp:
+            linked = Path(temp) / "active worktree"
+            self.git("worktree", "add", "-q", "--detach", str(linked))
+            with self.assertRaisesRegex(ValueError, "NUC mirror was not updated") as error:
+                overview.registered(linked)
+            self.assertIn(overview.PROJECTS_ROOT + "/demo.md", str(error.exception))
+            self.assertIn(str(self.root), str(error.exception))
         registry = json.loads(overview.REGISTRY.read_text())
         registry["projects"].append(dict(registry["projects"][0]))
         overview.REGISTRY.write_text(json.dumps(registry))

@@ -295,11 +295,24 @@ def registrations():
 def registered(root):
     if "/xiaoqiang/" in str(root) + "/":
         raise ValueError("xiaoqiang is excluded; retain its original dedicated publication rules")
-    for project in registrations():
+    projects = registrations()
+    for project in projects:
         if str(root) == project["root"]:
             return project
-        if str(root) in project.get("aliases", []):
-            raise ValueError("Update and publish the owning project at " + project["root"] + "; do not overwrite it from a worktree")
+    worktrees = subprocess.run(
+        ["git", "-C", str(root), "worktree", "list", "--porcelain", "-z"],
+        capture_output=True, text=True,
+    )
+    linked_roots = {line.removeprefix("worktree ") for line in worktrees.stdout.split("\0")
+                    if line.startswith("worktree ")}
+    for project in projects:
+        if str(root) in project.get("aliases", []) or project["root"] in linked_roots:
+            mirror = f'{PROJECTS_ROOT}/{project["name"]}.md'
+            raise ValueError(
+                f"NUC mirror was not updated: {mirror}. This worktree is not the "
+                f"publication source. Reconcile the overview with the owning project at "
+                f'{project["root"]} before publishing from there.'
+            )
     raise ValueError("Register the owning project centrally before publication")
 
 
