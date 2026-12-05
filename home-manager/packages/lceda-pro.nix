@@ -10,13 +10,13 @@
   scaleFactor ? null,
 }:
 let
-  version = "4.1.93";
+  version = "4.1.126";
   files = stdenvNoCC.mkDerivation {
     pname = "lceda-pro-files";
     inherit version;
     src = fetchurl {
       url = "https://image.lceda.cn/files/lceda-pro-linux-x64-${version}.zip";
-      sha256 = "sha256-GDWpjMWJRSKdMT6HnXhfoDjcLRCoXqShmYkk5tz1+Pk=";
+      sha256 = "sha256-DM/huk8jtN2DWatRUGyxtRlTZgB1zbXsjV8uv1gkErU=";
     };
     nativeBuildInputs = [ libarchive ];
     env.LC_ALL = "C.UTF-8";
@@ -35,6 +35,8 @@ let
       runHook preInstall
       mkdir -p "$out/opt"
       cp -r lceda-pro "$out/opt/lceda-pro"
+      # Upstream now ships Chromium's locale packs at the ZIP root.
+      cp -r locales "$out/opt/lceda-pro/"
       chmod +x "$out/opt/lceda-pro/lceda-pro"
       for size in 16 24 32 48 64 96 128 256 512; do
         install -Dm644 "lceda-pro/icon/icon_''${size}x''${size}.png" \

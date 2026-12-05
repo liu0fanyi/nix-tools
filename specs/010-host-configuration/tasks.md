@@ -929,6 +929,14 @@ ERC返回rule/primitives明细，包含ATTRMATCHCODE与SHOWDANDLING，均为警�
 这些是复用工程的后续事项，不扩写为本次客户端升级全部API成功。
 阶段ED4三项完成，剩余0项；原理图/模块工作按产品原任务继续。
 
+### 嘉立创 EDA 4.1.126 更新（阶段 ED5）
+
+- [x] ED5.1：固定官网 Linux x64 4.1.126 ZIP 和 SHA-256。核对 ZIP、应用元数据与图标，将新版 ZIP 根目录的 Chromium 语言资源安装至应用目录，完成软件包离线求值。
+- [ ] ED5.2：用户手动运行 `nu rerun.nu liou --host liu-bigpc`，保存工程后重开客户端，核对实际版本和桌面启动。
+
+应用元数据为 `4.1.126.e878aa07.837f8b`，官方 ZIP 的 SHA-256 为
+`0ccfe1ba4f23b4dd8359ab51506cb1b51953660075cdb5ec8d5f2ebf582412b5`。
+
 ### 文档与表格默认应用修复（阶段 OF，2026-10-31）
 
 - [x] OF1：核对受管 MIME 软链接和 Codex 的格式声明，显式将文档设为 AbiWord、表格设为 Gnumeric，并保留原有协议与其他关联。
