@@ -940,7 +940,7 @@ ERC返回rule/primitives明细，包含ATTRMATCHCODE与SHOWDANDLING，均为警�
 ### KiCad Happy 仿真引擎
 
 - [x] 在现有 EDA 模块加上 `pkgs.ngspice`；离线求值确认 liou 的 Home Manager 软件包列表包含 `ngspice-45`。
-- [ ] 用户在 liu-bigpc 手动运行 `nu rerun.nu liou --host liu-bigpc`，随后用 `ngspice --version` 检查命令。
+- [x] 用户终端的 `ngspice --version` 返回 ngspice-45。KiCad Happy 自动从 Home Manager 的个人 profile 找到该命令，离线运行 5 V 等值电阻分压样例，输出 2.50 V，1 项仿真通过。
 
 ### 文档与表格默认应用修复（阶段 OF，2026-10-31）
 
