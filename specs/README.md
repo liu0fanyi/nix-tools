@@ -50,16 +50,16 @@
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
 | T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 待应用 | 在 liu-bigpc 手动应用配置，重开客户端并核对版本及桌面启动。 |
-| T-002 | 2026-12-05 | [KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --> | 待应用 | 在 liu-bigpc 手动应用 Home Manager 配置，并核对 ngspice --version。 |
+| T-002 | 2026-12-05 | [KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --> | 已验收 | 用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。 |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-05 · Verify KiCad Happy can run ngspice · `7bb39ff`
+- 2026-12-05 · Track ngspice activation for liu-bigpc · `5061c15`
 - 2026-12-05 · Add ngspice to the EDA toolset · `100b014`
 - 2026-12-05 · Pin Tag Browser nix.150 on the PC · `49f477c`
 - 2026-12-05 · Pin signed Tag Browser nix.149 for PC rerun · `3038808`
 - 2026-12-05 · Report the owning source and stale NUC mirror for linked worktrees · `ca1ebe5`
 - 2026-12-05 · Pin Knowledge Cards 0.1.38 for the PC · `c3141e6`
 - 2026-12-05 · Give project overview tasks and bugs stable short IDs · `3ad9fc3`
-- 2026-12-05 · Update LCEDA Pro to 4.1.126 · `47ad777`
-- 2026-12-05 · Pin Knowledge Cards 0.1.37 for the PC · `d8acc78`
 <!-- recent-commits:end -->
