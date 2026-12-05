@@ -937,6 +937,11 @@ ERC返回rule/primitives明细，包含ATTRMATCHCODE与SHOWDANDLING，均为警�
 应用元数据为 `4.1.126.e878aa07.837f8b`，官方 ZIP 的 SHA-256 为
 `0ccfe1ba4f23b4dd8359ab51506cb1b51953660075cdb5ec8d5f2ebf582412b5`。
 
+### KiCad Happy 仿真引擎
+
+- [x] 在现有 EDA 模块加上 `pkgs.ngspice`；离线求值确认 liou 的 Home Manager 软件包列表包含 `ngspice-45`。
+- [ ] 用户在 liu-bigpc 手动运行 `nu rerun.nu liou --host liu-bigpc`，随后用 `ngspice --version` 检查命令。
+
 ### 文档与表格默认应用修复（阶段 OF，2026-10-31）
 
 - [x] OF1：核对受管 MIME 软链接和 Codex 的格式声明，显式将文档设为 AbiWord、表格设为 Gnumeric，并保留原有协议与其他关联。

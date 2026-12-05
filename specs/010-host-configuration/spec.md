@@ -15,6 +15,7 @@
 - 三维建模：Home Manager 提供 FreeCAD 用于设备外壳及参数化结构设计，保留已有 Blender 用于手办造型；不默认安装 AI 插件，不接管用户工程。
 
 - EDA 桌面工具：Home Manager 同时提供 KiCad 与嘉立创 EDA 专业版；后者固定官网 Linux x64 包版本与 SHA-256，保留官方图标，启动命令为 `lceda-pro`。为解决 XWayland 环境下 2K 屏字体过小问题，启动脚本需联动 Niri 主屏缩放（`primaryOutputScale`）注入 `--force-device-scale-factor`。不运行上游 root 安装脚本，不代用户 switch；完整系统及 HM 构建与图形验收分别记录。
+- KiCad Happy 仿真：EDA 的 Home Manager 模块从现有锁定的 nixpkgs 安装独立 `ngspice` 命令。工作站应用配置后，以 `ngspice --version` 核验命令可用。
 
 - 嘉立创下单助手：仅在 liu-bigpc 的 Home Manager 中安装官方 Linux x64 版，固定版本及哈希，提供 `jlc-assistant` 命令与桌面入口；FHS 运行环境须保留 Electron 原生辅助程序的可执行权限，并沿用主屏缩放。以用户实际打开登录窗口为桌面验收，不将登录或下单视为已验证。
 - 百度网盘：仅在 liu-bigpc 安装官方 Linux x64 客户端，固定 DEB 版本及哈希，通过独立 FHS 环境提供 `baidunetdisk` 命令与桌面入口；旧版 GTK 依赖从单独锁定的 nixpkgs 输入取得。构建、激活、登录及文件传输分别验收。
