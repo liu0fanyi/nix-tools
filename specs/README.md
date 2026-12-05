@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [嘉立创 EDA 4.1.126 的 Linux x64 包已固定并通过离线求值，待工作站应用。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
 - [Clip 大目录修复已正式发布。Linux Cachix 与 Windows 产物验收通过，Android 0.1.19 已在官网和 GitHub 镜像签名发布。](007-clipboard-release/tasks.md#延迟准备修复正式发布2026-11-26)
 - [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
@@ -42,14 +43,20 @@
 
 - [菜谱食材别名尚未全面归一，整理结果仍是 AI 草稿。](010-host-configuration/tasks.md)
 
+## 待办
+
+| 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- |
+| 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 待应用 | 在 liu-bigpc 手动应用配置，重开客户端并核对版本及桌面启动。 |
+
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-05 · Update LCEDA Pro to 4.1.126 · `47ad777`
+- 2026-12-05 · Pin Knowledge Cards 0.1.37 for the PC · `d8acc78`
+- 2026-12-05 · Keep closed bugs muted at the end of project overviews · `890a704`
+- 2026-12-04 · Preserve existing spec links when updating progress rows · `a09af43`
+- 2026-12-04 · Add dated task and bug updates to the work progress skill · `dd844b9`
+- 2026-12-03 · Keep open work and bugs visible in project overviews · `b06e337`
 - 2026-12-02 · Pin Knowledge Cards 0.1.36 for the PC · `c5684f9`
 - 2026-12-02 · Pin Knowledge Cards 0.1.35 for the PC · `9679ef2`
-- 2026-12-02 · Pin Knowledge Cards 0.1.34 for the PC · `9eb2433`
-- 2026-12-02 · Pin Knowledge Cards 0.1.33 for the PC · `8024220`
-- 2026-12-02 · Pin Knowledge Cards 0.1.32 for the PC · `0301262`
-- 2026-12-01 · Pin Knowledge Cards 0.1.31 for the PC · `0719c88`
-- 2026-12-01 · Pin Knowledge Cards 0.1.30 for the PC · `51be9e0`
-- 2026-12-01 · Pin Knowledge Cards 0.1.29 for the PC · `828bfbd`
 <!-- recent-commits:end -->
