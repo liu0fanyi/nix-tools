@@ -85,11 +85,11 @@ class OverviewTests(unittest.TestCase):
         update = {"bugs": [old, new], "tasks": [new]}
         result = overview.with_updates(self.root, text, update)
         self.assertIn("## 待办", result)
-        self.assertIn("| 日期 | 条目 | 状态 | 下一步 |", result)
+        self.assertIn("| ID | 日期 | 条目 | 状态 | 下一步 |", result)
         bug = result.split("## Bug\n", 1)[1].split("\n## ", 1)[0]
         self.assertLess(bug.index("2026-12-04"), bug.index("2026-11-08"))
-        self.assertIn(r"| 2026-12-04 | [今天](001-demo/tasks.md) | 已登记 | 看 A\|B |", bug)
-        self.assertIn("| — | [历史条目](001-demo/tasks.md) | 待核对 | 原有内容 |", bug)
+        self.assertIn(r"| B-003 | 2026-12-04 | [今天](001-demo/tasks.md) | 已登记 | 看 A\|B |", bug)
+        self.assertIn("| B-001 | — | [历史条目](001-demo/tasks.md) | 待核对 | 原有内容 |", bug)
         self.assertEqual(result, overview.with_updates(self.root, result, update))
         self.assertIn("修复编辑器跳动", result)
 
@@ -105,7 +105,7 @@ class OverviewTests(unittest.TestCase):
         self.assertLess(result.index(lines["仍待观察"]), result.index(lines["已验收项"]))
         self.assertLess(result.index(lines["已验收项"]), result.index(lines["已关闭项"]))
         for title in ("已验收项", "已关闭项"):
-            self.assertEqual(lines[title].count(overview.MUTED_CELL), 4)
+            self.assertEqual(lines[title].count(overview.MUTED_CELL), 5)
             self.assertIn(f"[{title}](001-demo/tasks.md)", lines[title])
         for title in ("仍待观察", "待办完成"):
             self.assertNotIn(overview.MUTED_CELL, lines[title])
@@ -157,7 +157,7 @@ class OverviewTests(unittest.TestCase):
                   "date": "2026-12-04", "link": "001-demo/tasks.md"}
         dry_run = self.update({"bugs": [record]}, "--dry-run")
         self.assertEqual(dry_run.returncode, 0, dry_run.stderr)
-        self.assertIn("| 2026-12-04 | [问题]", dry_run.stdout)
+        self.assertIn("| B-001 | 2026-12-04 | [问题]", dry_run.stdout)
         self.assertEqual(overview_path.read_bytes(), before)
         for invalid in (dict(record, date="2026-02-31"), dict(record, link="missing.md")):
             self.assertNotEqual(self.update({"bugs": [record, invalid]}).returncode, 0)
@@ -181,6 +181,36 @@ class OverviewTests(unittest.TestCase):
         text = (self.root / "specs/README.md").read_text()
         self.assertIn("并行甲", text)
         self.assertIn("并行乙", text)
+        self.assertEqual(text.count("| B-001 |"), 1)
+        self.assertEqual(text.count("| B-002 |"), 1)
+
+    def test_existing_tables_get_stable_ids_without_updates(self):
+        legacy = ("## 待办\n\n| 日期 | 条目 | 状态 | 下一步 |\n| --- | --- | --- | --- |\n"
+                  "| 2026-12-03 | 旧任务 | 待办 | 复验 |\n\n")
+        text = self.text.replace("## 最近变化", legacy + "## 最近变化")
+        text = overview.with_updates(self.root, text, {})
+        self.assertIn("| T-001 | 2026-12-03 | 旧任务 |", text)
+        self.assertEqual(text, overview.with_updates(self.root, text, {}))
+        renamed = {"id": "T-001", "date": "2026-12-03", "title": "新任务名称", "status": "待办", "next": "复验"}
+        text = overview.with_updates(self.root, text, {"tasks": [renamed]})
+        self.assertIn("| T-001 | 2026-12-03 | 新任务名称 |", text)
+        self.assertNotIn("旧任务", text)
+        with self.assertRaisesRegex(ValueError, "Unknown overview ID"):
+            overview.with_updates(self.root, text, {"tasks": [dict(renamed, id="T-002")]})
+
+    def test_public_id_preserves_closed_row_links_and_deleted_number_is_not_reused(self):
+        record = {"date": "2026-12-04", "title": "问题", "status": "待处理",
+                  "next": "复验", "id": "tracked", "link": "001-demo/tasks.md"}
+        text = overview.with_updates(self.root, self.text, {"bugs": [record]})
+        update = {key: value for key, value in record.items() if key != "link"}
+        update.update(id="B-001", title="问题改名", status="已关闭")
+        text = overview.with_updates(self.root, text, {"bugs": [update]})
+        line = next(line for line in text.splitlines() if "问题改名" in line)
+        self.assertIn(overview.MUTED_CELL + "B-001" + overview.CELL_END, line)
+        self.assertIn("[问题改名](001-demo/tasks.md) <!-- progress-id:tracked -->", line)
+        removed = text.replace(line + "\n", "")
+        text = overview.with_updates(self.root, removed, {"bugs": [record]})
+        self.assertIn("| B-002 |", text)
 
     def test_publish_is_only_named_overview_and_index_no_delete_with_checksum(self):
         calls = []

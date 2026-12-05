@@ -24,15 +24,15 @@ description: 对照原始反馈、所属 Spec 和验收回执维护项目总纲�
 
 ## 待办
 
-| 日期 | 条目 | 状态 | 下一步 |
-| --- | --- | --- | --- |
-| YYYY-MM-DD | [原任务](NNN-feature/tasks.md#验收) | 待验收 | 启动条件及要核对的结果 |
+| ID | 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- | --- |
+| T-001 | YYYY-MM-DD | [原任务](NNN-feature/tasks.md#验收) | 待验收 | 启动条件及要核对的结果 |
 
 ## Bug
 
-| 日期 | 条目 | 状态 | 下一步 |
-| --- | --- | --- | --- |
-| YYYY-MM-DD | [原问题](NNN-feature/issues.md#问题标题) | 待复现 | 影响入口及要保留的证据 |
+| ID | 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- | --- |
+| B-001 | YYYY-MM-DD | [原问题](NNN-feature/issues.md#问题标题) | 待复现 | 影响入口及要保留的证据 |
 
 ## 最近变化
 <!-- recent-commits:start -->
@@ -54,7 +54,7 @@ python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --p
 python3 ~/.codex/skills/work-progress/scripts/overview.py --repo <产品根> --publish
 ```
 
-`--updates` 接收 `tasks` 和 `bugs` 数组，字段为 `date`（YYYY-MM-DD）、`title`、`status`、`next`，可加 `link` 和 `id`。更新既有条目时省略 `link` 会保留原链接。本次无变化的数组可省略。`--updates -` 从标准输入读取，`--dry-run` 输出预览。只传 `--write` 时刷新 Git 最近变化。
+`--updates` 接收 `tasks` 和 `bugs` 数组，字段为 `date`（YYYY-MM-DD）、`title`、`status`、`next`，可加 `link` 和 `id`。更新既有条目可传表里的 `T-001`、`B-001` 或原有小写 `id`，省略 `link` 会保留原链接。人读编号由脚本在每个总纲内分配，改名、重排、关闭和重开都沿用。保留表上方的编号计数注释，已有编号不会重复分配。本次无变化的数组可省略。`--updates -` 从标准输入读取，`--dry-run` 输出预览。只传 `--write` 时也会给旧表补编号并刷新 Git 最近变化。
 发布只写 `liou@nuc.local:/home/liou/dufs-lan/projects/<登记名>.md` 与同目录 README.md 索引；共享目录永不使用 --delete，不运行 NUC Git。不复制整个 specs/docs/.git、源码、用户文件、配置、凭据或运行产物。
 本地引用保留相对路径，发布阅读版转换为现有远程仓的精确提交链接；本地未提交文件或无远程时退化为文字，不虚构 URL。公开/私有策略未确认时不建远程。
 
