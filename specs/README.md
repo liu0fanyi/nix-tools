@@ -45,18 +45,21 @@
 
 ## 待办
 
-| 日期 | 条目 | 状态 | 下一步 |
-| --- | --- | --- | --- |
-| 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 待应用 | 在 liu-bigpc 手动应用配置，重开客户端并核对版本及桌面启动。 |
+<!-- progress-next-number: 3 -->
+
+| ID | 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- | --- |
+| T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 待应用 | 在 liu-bigpc 手动应用配置，重开客户端并核对版本及桌面启动。 |
+| T-002 | 2026-12-05 | [KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --> | 待应用 | 在 liu-bigpc 手动应用 Home Manager 配置，并核对 ngspice --version。 |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-05 · Add ngspice to the EDA toolset · `100b014`
+- 2026-12-05 · Pin Tag Browser nix.150 on the PC · `49f477c`
+- 2026-12-05 · Pin signed Tag Browser nix.149 for PC rerun · `3038808`
+- 2026-12-05 · Report the owning source and stale NUC mirror for linked worktrees · `ca1ebe5`
+- 2026-12-05 · Pin Knowledge Cards 0.1.38 for the PC · `c3141e6`
+- 2026-12-05 · Give project overview tasks and bugs stable short IDs · `3ad9fc3`
 - 2026-12-05 · Update LCEDA Pro to 4.1.126 · `47ad777`
 - 2026-12-05 · Pin Knowledge Cards 0.1.37 for the PC · `d8acc78`
-- 2026-12-05 · Keep closed bugs muted at the end of project overviews · `890a704`
-- 2026-12-04 · Preserve existing spec links when updating progress rows · `a09af43`
-- 2026-12-04 · Add dated task and bug updates to the work progress skill · `dd844b9`
-- 2026-12-03 · Keep open work and bugs visible in project overviews · `b06e337`
-- 2026-12-02 · Pin Knowledge Cards 0.1.36 for the PC · `c5684f9`
-- 2026-12-02 · Pin Knowledge Cards 0.1.35 for the PC · `9679ef2`
 <!-- recent-commits:end -->
