@@ -16,12 +16,14 @@ import tempfile
 START = "<!-- recent-commits:start -->"
 END = "<!-- recent-commits:end -->"
 TABLES = {"tasks": "待办", "bugs": "Bug"}
-COLUMNS = ("日期", "条目", "状态", "下一步")
+COLUMNS = ("ID", "日期", "条目", "状态", "下一步")
 NO_DATE = "—"
 CLOSED_BUG_STATES = {"已关闭", "已验收", "已结项"}
 MUTED_CELL = '<span style="opacity:0.68;filter:grayscale(1)">'
 CELL_END = "</span>"
 ROW_ID = re.compile(r" <!-- progress-id:([a-z0-9][a-z0-9_-]*) -->$")
+DISPLAY_ID = re.compile(r"([TB])-([0-9]{3,})")
+NEXT_NUMBER = re.compile(r"^<!-- progress-next-number: ([1-9][0-9]*) -->\n\n", re.M)
 ROW_LINK = re.compile(r"^\[((?:\\.|[^\\\]])*)\](?=\()")
 
 
@@ -89,7 +91,7 @@ def incoming_row(record):
             raise ValueError("Use a relative spec link or an HTTP(S) link")
         label = f"[{label}]({link})"
     key = record.get("id")
-    if key:
+    if key and not DISPLAY_ID.fullmatch(key):
         marker = ROW_ID.fullmatch(f" <!-- progress-id:{key} -->")
         if not marker:
             raise ValueError("Use lowercase letters, digits, underscores or hyphens for id")
@@ -110,6 +112,7 @@ def row_identity(label):
 
 def update_table(text, heading, records):
     is_bug_table = heading == TABLES["bugs"]
+    prefix = "B" if is_bug_table else "T"
     sections = list(re.finditer(r"^## " + re.escape(heading) + r"[ \t]*$", text, re.M))
     if not sections:
         if records is None:
@@ -126,6 +129,10 @@ def update_table(text, heading, records):
     following = re.search(r"^## ", text[start:], re.M)
     end = start + following.start() if following else len(text)
     section = text[start:end]
+    stored_numbers = NEXT_NUMBER.findall(section)
+    if len(stored_numbers) > 1:
+        raise ValueError("Expected one number counter in " + heading)
+    section = NEXT_NUMBER.sub("", section)
     tables = list(re.finditer(r"(?:^\|[^\n]*\|[ \t]*\n?)+", section, re.M))
     if len(tables) > 1:
         raise ValueError("Expected one overview table in " + heading)
@@ -133,11 +140,13 @@ def update_table(text, heading, records):
     if tables:
         table = tables[0]
         header, separator, *body = map(split_row, table[0].splitlines())
-        if tuple(header) not in (COLUMNS, COLUMNS[1:]) or len(separator) != len(header):
+        if tuple(header) not in (COLUMNS, COLUMNS[1:], COLUMNS[2:]) or len(separator) != len(header):
             raise ValueError("Unexpected overview columns in " + heading)
         if any(len(row) != len(header) for row in body):
             raise ValueError("Malformed overview row in " + heading)
-        rows = [[NO_DATE, *row] for row in body] if len(header) == 3 else body
+        legacy_columns = len(COLUMNS) - len(header)
+        missing_cells = ["", NO_DATE][:legacy_columns]
+        rows = [missing_cells + row for row in body]
         if is_bug_table:
             rows = [
                 [cell[len(MUTED_CELL):-len(CELL_END)]
@@ -145,44 +154,69 @@ def update_table(text, heading, records):
                  for cell in row]
                 for row in rows
             ]
-        for row in rows:
-            if row[0] != NO_DATE:
-                checked_date(row[0])
     elif records is None:
         return text
 
+    used_numbers = set()
+    for row in rows:
+        if row[1] != NO_DATE:
+            checked_date(row[1])
+        if row[0]:
+            match = DISPLAY_ID.fullmatch(row[0])
+            if not match or match[1] != prefix:
+                raise ValueError("Invalid overview ID: " + row[0])
+            number = int(match[2])
+            if number < 1 or match[2] != f"{number:03d}" or number in used_numbers:
+                raise ValueError("Invalid or duplicate overview ID: " + row[0])
+            used_numbers.add(number)
+
+    next_number = max(int(stored_numbers[0]) if stored_numbers else 1,
+                      max(used_numbers, default=0) + 1)
+    for row in rows:
+        if not row[0]:
+            row[0] = f"{prefix}-{next_number:03d}"
+            next_number += 1
+
     for record in records or ():
         key, title, cells = incoming_row(record)
-        identities = [row_identity(row[1]) for row in rows]
-        matches = [i for i, (row_key, _) in enumerate(identities) if key and key == row_key]
-        if not matches:
-            matches = [i for i, (row_key, row_title) in enumerate(identities)
-                       if title == row_title and (not key or not row_key)]
+        identities = [row_identity(row[2]) for row in rows]
+        if key and DISPLAY_ID.fullmatch(key):
+            matches = [i for i, row in enumerate(rows) if key == row[0]]
+            if not matches:
+                raise ValueError("Unknown overview ID in " + heading + ": " + key)
+            key = None
+        else:
+            matches = [i for i, (row_key, _) in enumerate(identities) if key and key == row_key]
+            if not matches:
+                matches = [i for i, (row_key, row_title) in enumerate(identities)
+                           if title == row_title and (not key or not row_key)]
         if len(matches) > 1:
             raise ValueError("Ambiguous overview row: " + title)
         if matches:
             index = matches[0]
             old_key, _ = identities[index]
-            old_label = ROW_ID.sub("", rows[index][1])
+            old_label = ROW_ID.sub("", rows[index][2])
             if "link" not in record and (link := ROW_LINK.match(old_label)):
                 label = ROW_ID.sub("", cells[1])
                 cells[1] = f"[{label}]{old_label[link.end():]}"
             if row_key := key or old_key:
                 cells[1] = ROW_ID.sub("", cells[1]) + f" <!-- progress-id:{row_key} -->"
-            rows[index] = cells
+            rows[index] = [rows[index][0], *cells]
         else:
-            rows.append(cells)
+            rows.append([f"{prefix}-{next_number:03d}", *cells])
+            next_number += 1
     rows.sort(key=lambda row: (
-        not is_bug_table or row[2] not in CLOSED_BUG_STATES,
-        "" if row[0] == NO_DATE else row[0],
+        not is_bug_table or row[3] not in CLOSED_BUG_STATES,
+        "" if row[1] == NO_DATE else row[1],
     ), reverse=True)
     if is_bug_table:
         rows = [
             [f"{MUTED_CELL}{cell}{CELL_END}" for cell in row]
-            if row[2] in CLOSED_BUG_STATES else row
+            if row[3] in CLOSED_BUG_STATES else row
             for row in rows
         ]
-    rendered = "\n".join(map(markdown_row, (COLUMNS, ("---",) * len(COLUMNS), *rows))) + "\n"
+    rendered = (f"<!-- progress-next-number: {next_number} -->\n\n"
+                + "\n".join(map(markdown_row, (COLUMNS, ("---",) * len(COLUMNS), *rows))) + "\n")
     if tables:
         section = section[:table.start()] + rendered + section[table.end():]
     else:
@@ -200,7 +234,7 @@ def with_updates(root, text, updates):
             if not isinstance(updates[key], list):
                 raise ValueError(f"{key} must be an array")
             text = update_table(text, heading, updates[key])
-        elif key == "bugs":
+        else:
             text = update_table(text, heading, None)
     return refreshed(root, text)
 
