@@ -1263,3 +1263,18 @@ Nix 属性名为 zlib-cli，运行命令为 zlib；不替换压缩库 pkgs.zlib�
 - [x] 验证伪终端渲染、排序切换和退出。实机确认浮窗启动成功，重复执行入口会聚焦原窗口，无需应用系统配置。
 - [x] 增加 Fuzzel 的「系统监控」启动项。完整系统与 Home Manager 构建通过，核对 `HOME_MANAGER_BACKUP_EXT=hm-backup`。已登记构建产物并通过实机 Fuzzel 搜索打开浮窗。
 - [x] 首行增加整机 CPU 与 RAM，进程 CPU 改按整机总算力计。核对归一化结果、磁盘延迟和 69 列显示。
+
+### 嘉立创 EDA 4.1.126 更新（阶段 ED5）
+
+- [x] ED5.1：固定官网 Linux x64 4.1.126 ZIP 和 SHA-256。核对 ZIP、应用元数据与图标，将新版 ZIP 根目录的 Chromium 语言资源安装至应用目录，完成软件包离线求值。
+- [ ] ED5.2：保存工程后从桌面重新打开客户端，核对窗口版本与启动。
+
+2026-12-06 用户正常 rerun 后，个人 profile 的 `lceda-pro.desktop` 指向 `lceda-pro`，当前命令解析到 4.1.126 的 Nix 包。该入口实际引用的应用自身版本为 `4.1.126.e878aa07`。安装已生效，桌面启动验收剩余 1 项。
+
+应用元数据为 `4.1.126.e878aa07.837f8b`，官方 ZIP 的 SHA-256 为
+`0ccfe1ba4f23b4dd8359ab51506cb1b51953660075cdb5ec8d5f2ebf582412b5`。
+
+### KiCad Happy 仿真引擎
+
+- [x] 在现有 EDA 模块加上 `pkgs.ngspice`；离线求值确认 liou 的 Home Manager 软件包列表包含 `ngspice-45`。
+- [x] 用户终端的 `ngspice --version` 返回 ngspice-45。KiCad Happy 自动从 Home Manager 的个人 profile 找到该命令，离线运行 5 V 等值电阻分压样例，输出 2.50 V，1 项仿真通过。
