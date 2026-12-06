@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [嘉立创 EDA 4.1.126 已应用到 PC 桌面入口，待从桌面重开复验。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
 - [Tag Browser 的滚动日志已捕获主进程内存峰值；新增按类别记录与 RSS 突变触发，实机隔离采样和完整系统构建通过，待用户应用。](010-host-configuration/tasks.md#tag-browser-cpu-滚动采样tc2026-11-20)
@@ -47,14 +48,23 @@
 | --- | --- | --- | --- | --- |
 | <span style="opacity:0.68;filter:grayscale(1)">B-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">正常 rerun 后实机确认旧监听器退出自动启动，宿主就绪校验通过。</span> |
 
+## 待办
+
+<!-- progress-next-number: 3 -->
+
+| ID | 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- | --- |
+| T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 已应用，待启动验收 | 桌面入口已指向新版，重开时核对窗口版本和启动。 |
+| <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
+
 ## 最近变化
 <!-- recent-commits:start -->
-- 2026-12-06 · Verify the PC native release fix after rerun · `f782ad0`
-- 2026-12-06 · Track the PC native release fix in the overview · `7b8b5a0`
-- 2026-12-06 · Run PC native releases in the host user manager · `a1b711c`
-- 2026-11-26 · Pin Knowledge Cards 0.1.27 for the PC · `bd78347`
-- 2026-11-26 · Pin Knowledge Cards 0.1.26 for the PC · `ca7edeb`
-- 2026-11-26 · Pin Knowledge Cards 0.1.25 and restore its runtime from trusted caches · `89a5514`
-- 2026-11-24 · Pin verified Knowledge Cards 0.1.24 for the PC · `39820d8`
-- 2026-11-23 · Refresh the Knowledge Cards desktop release overview · `b56cd49`
+- 2026-12-06 · Mute accepted tasks in project overviews · `3bd39b5`
+- 2026-12-06 · Report the owning source and stale NUC mirror for linked worktrees · `6c596b4`
+- 2026-12-06 · Give project overview tasks and bugs stable short IDs · `8450072`
+- 2026-12-06 · Keep closed bugs muted at the end of project overviews · `6d1751e`
+- 2026-12-06 · Preserve existing spec links when updating progress rows · `d49b658`
+- 2026-12-06 · Add dated task and bug updates to the work progress skill · `393e3d3`
+- 2026-12-06 · Keep open work and bugs visible in project overviews · `5767ec7`
+- 2026-12-06 · Close the PC native release issue · `1db2640`
 <!-- recent-commits:end -->
