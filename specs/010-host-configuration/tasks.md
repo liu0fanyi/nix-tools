@@ -932,7 +932,9 @@ ERC返回rule/primitives明细，包含ATTRMATCHCODE与SHOWDANDLING，均为警�
 ### 嘉立创 EDA 4.1.126 更新（阶段 ED5）
 
 - [x] ED5.1：固定官网 Linux x64 4.1.126 ZIP 和 SHA-256。核对 ZIP、应用元数据与图标，将新版 ZIP 根目录的 Chromium 语言资源安装至应用目录，完成软件包离线求值。
-- [ ] ED5.2：用户手动运行 `nu rerun.nu liou --host liu-bigpc`，保存工程后重开客户端，核对实际版本和桌面启动。
+- [ ] ED5.2：保存工程后从桌面重新打开客户端，核对窗口版本与启动。
+
+2026-12-06 用户正常 rerun 后，个人 profile 的 `lceda-pro.desktop` 指向 `lceda-pro`，当前命令解析到 4.1.126 的 Nix 包。该入口实际引用的应用自身版本为 `4.1.126.e878aa07`。安装已生效，桌面启动验收剩余 1 项。
 
 应用元数据为 `4.1.126.e878aa07.837f8b`，官方 ZIP 的 SHA-256 为
 `0ccfe1ba4f23b4dd8359ab51506cb1b51953660075cdb5ec8d5f2ebf582412b5`。
