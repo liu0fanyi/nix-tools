@@ -1,7 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
-- [PC 原生发布的宿主执行与旧监听器依赖修复已通过隔离验收，待正常 rerun 应用。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
+- [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [嘉立创 EDA 4.1.126 的 Linux x64 包已固定并通过离线求值，待工作站应用。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
 - [Clip 大目录修复已正式发布。Linux Cachix 与 Windows 产物验收通过，Android 0.1.19 已在官网和 GitHub 镜像签名发布。](007-clipboard-release/tasks.md#延迟准备修复正式发布2026-11-26)
@@ -59,16 +59,16 @@
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
-| B-001 | 2026-12-06 | [PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --> | 修复已验，待应用 | 正常 rerun 后核对实际 target 与宿主就绪校验。 |
+| <span style="opacity:0.68;filter:grayscale(1)">B-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">正常 rerun 后实机确认旧监听器退出自动启动，宿主就绪校验通过。</span> |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-06 · Verify the PC native release fix after rerun · `3520900`
+- 2026-12-06 · Track the PC native release fix in the overview · `4035ea8`
 - 2026-12-06 · Run PC native releases in the host user manager · `ba5ce7a`
 - 2026-12-06 · Pin Tag Browser nix.161 on the PC · `38ff543`
 - 2026-12-06 · Pin Tag Browser nix.160 on the PC · `714b3be`
 - 2026-12-06 · Pin Tag Browser nix.159 on the PC · `520ac35`
 - 2026-12-06 · Pin Knowledge Cards 0.1.39 for the PC · `2e45e6a`
 - 2026-12-05 · Pin Tag Browser nix.158 on the PC · `4ddaa58`
-- 2026-12-05 · Pin Tag Browser nix.157 on the PC · `1bed124`
-- 2026-12-05 · Pin Tag Browser nix.156 on the PC · `0450b91`
 <!-- recent-commits:end -->
