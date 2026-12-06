@@ -1,7 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
-- [嘉立创 EDA 4.1.126 已安装，启动白屏已在临时配置复现。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
+- [嘉立创 EDA 4.1.126 的白屏修复已通过隔离验收，待正常 rerun 应用。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
 - [Tag Browser 的滚动日志已捕获主进程内存峰值；新增按类别记录与 RSS 突变触发，实机隔离采样和完整系统构建通过，待用户应用。](010-host-configuration/tasks.md#tag-browser-cpu-滚动采样tc2026-11-20)
@@ -46,7 +46,7 @@
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
-| B-002 | 2026-12-06 | [嘉立创 EDA 4.1.126 启动白屏](010-host-configuration/tasks.md#b-002-嘉立创-eda-41126-启动白屏) <!-- progress-id:lceda-41126-startup-white-screen --> | 已复现，待修 | 定位渲染进程共享内存分配失败，验证保留沙盒的修复。 |
+| B-002 | 2026-12-06 | [嘉立创 EDA 4.1.126 启动白屏](010-host-configuration/tasks.md#b-002-嘉立创-eda-41126-启动白屏) <!-- progress-id:lceda-41126-startup-white-screen --> | 修复已验，待应用 | 保留沙盒后界面已恢复，正常 rerun 后复验日常启动。 |
 | <span style="opacity:0.68;filter:grayscale(1)">B-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">正常 rerun 后实机确认旧监听器退出自动启动，宿主就绪校验通过。</span> |
 
 ## 待办
@@ -55,17 +55,17 @@
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
-| T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 已安装，启动验收未通过 | 启动白屏见 B-002，修复后再从桌面复验。 |
+| T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 修复待应用 | 正常 rerun 后打开 4.1.126，核对主界面。见 B-002。 |
 | <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-06 · Keep Chromium sandboxing in LCEDA Pro desktop startup · `33659c0`
+- 2026-12-06 · Include the existing LCEDA Pro 4.1.126 package pin · `27ae243`
+- 2026-12-06 · Show the LCEDA Pro startup failure in the overview · `032ced7`
 - 2026-12-06 · Track LCEDA Pro 4.1.126 white screen as B-002 · `528deaf`
 - 2026-12-06 · Show LCEDA Pro as installed and mute accepted tasks · `2142a7d`
 - 2026-12-06 · Mute accepted tasks in project overviews · `3bd39b5`
 - 2026-12-06 · Report the owning source and stale NUC mirror for linked worktrees · `6c596b4`
 - 2026-12-06 · Give project overview tasks and bugs stable short IDs · `8450072`
-- 2026-12-06 · Keep closed bugs muted at the end of project overviews · `6d1751e`
-- 2026-12-06 · Preserve existing spec links when updating progress rows · `d49b658`
-- 2026-12-06 · Add dated task and bug updates to the work progress skill · `393e3d3`
 <!-- recent-commits:end -->
