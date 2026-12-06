@@ -2,9 +2,11 @@ import importlib.util
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 # These pure checks also run without an active service or access to user data.
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import native_application_release as release
 from native_application_release import replace_command, command_line
 
 
@@ -30,6 +32,67 @@ class CommandBoundary(unittest.TestCase):
     def test_reset_is_accepted_multiple_process_commands_are_refused(self):
         self.assertEqual(command_line('[Service]\nExecStart=\nExecStart='+self.old+'\n'), self.old)
         with self.assertRaises(ValueError): command_line('ExecStart=/first\nExecStart=/second\n')
+
+
+class PcReleaseBoundary(unittest.TestCase):
+    def setUp(self):
+        self.scope = release.Scope('pc', ('tag-all-core.service',), (), (), (),
+                                   Path('/releases'), Path('/units'), release.PC_STACK)
+
+    def test_write_actions_dispatch_to_host_and_propagate_exit_status(self):
+        for action in ('--apply', '--rollback'):
+            with (self.subTest(action=action),
+                  patch.object(sys, 'argv', ['manager', '--scope', 'pc', action, 'candidate', '--editors-saved']),
+                  patch.object(release, 'fixed_scope', return_value=self.scope),
+                  patch.object(release.subprocess, 'run') as run,
+                  patch.object(release.Manager, 'change') as change):
+                run.return_value.returncode = 23
+                self.assertEqual(release.main(), 23)
+                command = run.call_args.args[0]
+                self.assertEqual(command[0], '/run/current-system/sw/bin/systemd-run')
+                for option in ('--user', '--wait', '--pipe', '--collect'):
+                    self.assertIn(option, command)
+                self.assertEqual(command[-6:], [
+                    '--scope', 'pc', action, str(Path('candidate').absolute()),
+                    '--editors-saved', '--host-worker',
+                ])
+                change.assert_not_called()
+
+    def test_unconfirmed_action_never_reaches_host_or_transaction(self):
+        with (patch.object(sys, 'argv', ['manager', '--scope', 'pc', '--apply', 'candidate']),
+              patch.object(release, 'fixed_scope', return_value=self.scope),
+              patch.object(release, 'run_pc_change_on_host') as dispatch,
+              patch.object(release.Manager, 'change') as change,
+              patch('sys.stderr')):
+            with self.assertRaises(SystemExit) as error:
+                release.main()
+            self.assertEqual(error.exception.code, 2)
+            dispatch.assert_not_called()
+            change.assert_not_called()
+
+    def test_preflight_refuses_the_old_dependency_before_checking_the_program(self):
+        manager = release.Manager(self.scope, run=lambda _: 'tag-all-core.service tag-native-workspace.service\n')
+        with patch.object(manager, 'live_program') as live:
+            for rollback in (False, True):
+                with self.assertRaisesRegex(ValueError, 'still starts the retired TLS listener'):
+                    manager.check_pc_release_environment({}, rollback)
+            live.assert_not_called()
+
+    def test_preflight_checks_old_binary_on_apply_and_allows_stopped_rollback(self):
+        manager = release.Manager(self.scope, run=lambda _: 'tag-all-core.service tag-native-files.service\n')
+        package = Path('/nix/store/current-tag-all-workspace-native-0.1.0')
+        plan = {'units': {'tag-all-core.service': {'command': str(package / 'bin/tag-all-core')}}}
+        with (patch.object(manager, 'properties', return_value={'MainPID': '123'}) as properties,
+              patch.object(manager, 'live_program', return_value=False) as live):
+            manager.check_pc_release_environment(plan, rollback=True)
+            live.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'before stopping it'):
+                manager.check_pc_release_environment(plan, rollback=False)
+            properties.assert_called_once_with('tag-all-core.service')
+            live.assert_called_once_with({'MainPID': '123'}, package)
+            live.return_value = True
+            manager.check_pc_release_environment(plan, rollback=False)
+
 
 class LearningRegistration(unittest.TestCase):
     def test_preserves_other_settings_and_rejects_duplicate_registration(self):
