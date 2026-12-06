@@ -13,6 +13,7 @@ import shlex
 import socket
 import sqlite3
 import subprocess
+import sys
 import time
 import tomllib
 import uuid
@@ -21,6 +22,8 @@ from application_entry_transaction import ConfigurationTransaction, atomic, back
 
 MANAGED = '80-tag-version.conf'
 HEADER = '# Managed by tag-native-release\n'
+PC_STACK = 'tag-native-stack.target'
+RETIRED_PC_LISTENER = 'tag-native-workspace.service'
 
 
 @dataclass(frozen=True)
@@ -84,7 +87,7 @@ def fixed_scope(name):
         root = data / 'pc-native'
         return Scope(name, ('tag-all-core.service',), (root / 'data',),
                      ('unix://' + str(root / 'tools/runtime.sock'),), ((5006, '/tag-api/tags', 200),),
-                     data / 'native-version-releases', unit_root, 'tag-native-stack.target')
+                     data / 'native-version-releases', unit_root, PC_STACK)
     root = data / 'nuc-native'
     return Scope(name, ('tag-nuc-private-core.service', 'tag-nuc-readonly-core.service'),
                  tuple(root / role / 'state' for role in ('private', 'readonly')),
@@ -290,6 +293,20 @@ class Manager:
     def stopped(self):
         if any(self.properties(unit)['ActiveState'] not in ('inactive', 'failed') for unit in self.scope.units):
             raise ValueError('All scoped core writers must be stopped')
+
+    def check_pc_release_environment(self, plan, rollback):
+        dependencies = self.run(['systemctl', '--user', 'show', PC_STACK,
+                                 '-p', 'Wants', '-p', 'Upholds', '--value'])
+        if RETIRED_PC_LISTENER in dependencies.split():
+            raise ValueError(
+                'The PC stack still starts the retired TLS listener. '
+                'Apply the updated PC configuration with rerun before changing the release.'
+            )
+        if not rollback:
+            for unit in self.scope.units:
+                launcher = Path(shlex.split(plan['units'][unit]['command'])[0])
+                if not self.live_program(self.properties(unit), launcher.parent.parent):
+                    raise ValueError('Cannot verify the current PC core executable before stopping it')
 
     def namespace_commands(self, commands):
         for unit,state in zip(self.scope.units,self.scope.states):
@@ -498,6 +515,8 @@ class Manager:
         private(root, True); create_lock(root / 'update.lock')
         with exclusive(root / 'update.lock'):
             plan = self.validate(release, rollback)
+            if self.scope.name == 'pc' and self.scope.uphold_target == PC_STACK:
+                self.check_pc_release_environment(plan, rollback)
             release = Path(release)
             transaction = ConfigurationTransaction(release / 'transaction', self.targets(plan))
             self.tasks_idle()
@@ -559,6 +578,20 @@ class Manager:
                     raise
 
 
+def run_pc_change_on_host(release, rollback):
+    interpreter = Path(sys.executable).resolve()
+    if not interpreter.is_relative_to('/nix/store'):
+        interpreter = Path('/etc/profiles/per-user/liou/bin/python3')
+    return subprocess.run([
+        '/run/current-system/sw/bin/systemd-run', '--user', '--wait', '--pipe',
+        '--collect', '--quiet', '--service-type=exec',
+        '--setenv=PATH=/run/wrappers/bin:/run/current-system/sw/bin', '--',
+        str(interpreter), '-B', str(Path(__file__).resolve()), '--scope', 'pc',
+        '--rollback' if rollback else '--apply', str(Path(release).absolute()),
+        '--editors-saved', '--host-worker',
+    ]).returncode
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--scope', choices=('pc', 'nuc'), required=True)
@@ -567,7 +600,17 @@ def main():
     parser.add_argument('--register-learning-map', action='store_true', help='Bind the staged independent learning root in the same transaction')
     parser.add_argument('--register-workspace-ai', action='store_true', help='Register the staged private inference gateway in the existing transaction')
     parser.add_argument('--package'); parser.add_argument('--frontend'); parser.add_argument('--editors-saved', action='store_true')
-    args = parser.parse_args(); manager = Manager(fixed_scope(args.scope))
+    parser.add_argument('--host-worker', action='store_true', help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    scope = fixed_scope(args.scope)
+    if args.host_worker and (scope.name != 'pc' or not (args.apply or args.rollback)):
+        parser.error('--host-worker is only valid for a PC release change')
+    if scope.name == 'pc' and (args.apply or args.rollback):
+        if not args.editors_saved:
+            parser.error('Fresh saved-editor confirmation required')
+        if not args.host_worker:
+            return run_pc_change_on_host(args.apply or args.rollback, bool(args.rollback))
+    manager = Manager(scope)
     if args.apply or args.rollback:
         result = manager.change(args.apply or args.rollback, args.editors_saved, bool(args.rollback))
     else:
@@ -580,4 +623,4 @@ def main():
     print(json.dumps(result, indent=2))
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__': raise SystemExit(main())

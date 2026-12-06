@@ -16,7 +16,9 @@ PC只管理tag-all-core.service，NUC只管理tag-nuc-private-core.service和tag
 
 ## 普通PC系统更新的注册保留
 
-liu-bigpc普通flake必须保留五个已验原生应用单元和default.target.wants链接。nixos/modules/pc-native-service-registration.nix声明固定应用入口模板，Home Manager在linkGeneration与reloadSystemd之后按ready存在且container-mode不存在恢复target；各服务原模式守卫继续有效。不得重新启用旧容器、重跑迁移、覆盖80-tag-version或boot守卫、创建新数据库。候选单元字节及钩子排序必须从实际Home Manager生成物验证，普通系统完整构建不能代替实际激活成功核验。源generation的“未移除”备用链接不是普通HM已经持久管理服务的证据；由用户执行系统switch，Agent只修复明确归属注册并恢复服务。
+liu-bigpc 普通 flake 保留五个已验原生应用单元和 default.target.wants 链接。Home Manager 在 linkGeneration 与 reloadSystemd 之后按原 ready 和 container-mode 守卫恢复 target。已退役的 tag-native-workspace.service 保留定义和原守卫，普通 PC 的 target 从 Wants 和 Upholds 移除它，保留 core、文件和工具服务的自动启动及保活。该差异只应用于普通 PC 的注册模板。不得重新启用旧容器、重跑迁移、覆盖 80-tag-version 或启动守卫、创建新数据库。候选字节与钩子顺序从 Home Manager 输出核对，生效需用户正常 rerun。
+
+PC 用 `just native-release pc --apply <prepared目录> --editors-saved` 激活，或用 `--rollback` 替换 `--apply` 回退。两者由发布入口交给宿主用户级 systemd 的临时服务，并返回原事务结果。预演和准备继续在原调用端执行。变更前检查目标的实际依赖，旧 TLS 监听器还在自动启动图时停止。应用前还要核对运行中的旧核心二进制，确保当前执行环境能读真实进程，停服后仍按原合同核对新核心、HTTP 和数据库。显式回退允许核心处于已停止状态。系统应用新 target 后，按旧 target 摘要准备的候选要重新预演和准备。NUC 的入口不变。
 
 ## 当轮上线授权（用户于2026-10-27修订）
 

@@ -808,3 +808,9 @@ PC 正式包在隔离 WebKit 核对正文与截图校对共享一次 WASM 加载
 ## 知识卡 0.1.36
 
 PC 包在隔离 WebKit 验证共用 Leptos 运行、双 Helix 插入和续写。Cachix 签名、知识卡专用 latest Pin、Cachix 与 NixOS 官方缓存中的 180 项运行依赖、liu-bigpc 安装引用、应用菜单及 Ctrl+Alt+K 已核对。PC 渠道发布剩余 0 项。工作站激活由用户执行。
+
+## PC 原生发布的宿主执行与旧监听器依赖
+
+- [x] B-112 切换记录表明，已退役的 TLS 监听器通过 target 拉起了刚停止的核心。隔离执行环境另因无权核对真实二进制触发回退。PC 源配置只从普通 target 删除该监听器的 Wants/Upholds。发布入口承接原宿主临时服务做法，在停服前核对有效依赖和当前二进制。[更新契约](contracts/native-version-update.md#普通pc系统更新的注册保留)
+- [x] 27 项发布及组合门槛单测通过，Nix 离线求值通过。测试模板只删两条旧监听器依赖，并让两个 Home Manager 链接指向同一新 target。真实用户级 systemd 的隔离单元确认，旧监听器虽跳过启动，仍能先拉起核心。新 target 停核后文件和工具服务保持在线。宿主入口只读核对了日常核心二进制与 HTTP 就绪。
+- [ ] 用户正常 rerun 后，只读核对 PC 的实际 target 与核心就绪状态。
