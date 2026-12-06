@@ -2,7 +2,7 @@
 
 ## 当前情况
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
-- [嘉立创 EDA 4.1.126 已应用到 PC 桌面入口，待从桌面重开复验。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
+- [嘉立创 EDA 4.1.126 已安装，启动白屏已在临时配置复现。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
 - [Clip 大目录修复已正式发布。Linux Cachix 与 Windows 产物验收通过，Android 0.1.19 已在官网和 GitHub 镜像签名发布。](007-clipboard-release/tasks.md#延迟准备修复正式发布2026-11-26)
 - [工作站已启用 Monit 磁盘空间告警，系统盘与 `/data` 均验证了桌面通知。完整系统构建因系统盘再次满载中止。](010-host-configuration/tasks.md#本机磁盘空间告警2026-11-24)
@@ -50,25 +50,26 @@
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
-| T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 已应用，待启动验收 | 桌面入口已指向新版，重开时核对窗口版本和启动。 |
+| T-001 | 2026-12-05 | [嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --> | 已安装，启动验收未通过 | 启动白屏见 B-002，修复后再从桌面复验。 |
 | <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
 
 ## Bug
 
-<!-- progress-next-number: 2 -->
+<!-- progress-next-number: 3 -->
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
+| B-002 | 2026-12-06 | [嘉立创 EDA 4.1.126 启动白屏](010-host-configuration/tasks.md#b-002-嘉立创-eda-41126-启动白屏) <!-- progress-id:lceda-41126-startup-white-screen --> | 已复现，待修 | 定位渲染进程共享内存分配失败，验证保留沙盒的修复。 |
 | <span style="opacity:0.68;filter:grayscale(1)">B-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">正常 rerun 后实机确认旧监听器退出自动启动，宿主就绪校验通过。</span> |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-06 · Track LCEDA Pro 4.1.126 white screen as B-002 · `642f7fa`
+- 2026-12-06 · Show LCEDA Pro as installed and mute accepted tasks · `ea5b461`
 - 2026-12-06 · Mute accepted tasks in project overviews · `6294962`
 - 2026-12-06 · Close the PC native release issue in the overview · `f3ce845`
 - 2026-12-06 · Verify the PC native release fix after rerun · `3520900`
 - 2026-12-06 · Track the PC native release fix in the overview · `4035ea8`
 - 2026-12-06 · Run PC native releases in the host user manager · `ba5ce7a`
 - 2026-12-06 · Pin Tag Browser nix.161 on the PC · `38ff543`
-- 2026-12-06 · Pin Tag Browser nix.160 on the PC · `714b3be`
-- 2026-12-06 · Pin Tag Browser nix.159 on the PC · `520ac35`
 <!-- recent-commits:end -->
