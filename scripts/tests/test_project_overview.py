@@ -98,17 +98,15 @@ class OverviewTests(unittest.TestCase):
         active = dict(example, title="仍待观察", status="已验收，观察")
         fixed = dict(example, date="2026-12-03", id="fixed", title="已验收项", status="已验收")
         closed = dict(example, date="2026-12-02", title="已关闭项", status="已关闭")
-        planned = dict(example, title="待办完成", status="已验收")
-        result = overview.with_updates(self.root, self.text, {"bugs": [closed, active, fixed], "tasks": [planned]})
+        result = overview.with_updates(self.root, self.text, {"bugs": [closed, active, fixed]})
         lines = {title: next(line for line in result.splitlines() if title in line)
-                 for title in ("仍待观察", "已验收项", "已关闭项", "待办完成")}
+                 for title in ("仍待观察", "已验收项", "已关闭项")}
         self.assertLess(result.index(lines["仍待观察"]), result.index(lines["已验收项"]))
         self.assertLess(result.index(lines["已验收项"]), result.index(lines["已关闭项"]))
         for title in ("已验收项", "已关闭项"):
             self.assertEqual(lines[title].count(overview.MUTED_CELL), 5)
             self.assertIn(f"[{title}](001-demo/tasks.md)", lines[title])
-        for title in ("仍待观察", "待办完成"):
-            self.assertNotIn(overview.MUTED_CELL, lines[title])
+        self.assertNotIn(overview.MUTED_CELL, lines["仍待观察"])
         self.assertEqual(result, overview.with_updates(self.root, result, {}))
         self.assertIn("[已验收项](specs/001-demo/tasks.md)", overview.reading_entry(self.root, result))
 
@@ -120,6 +118,23 @@ class OverviewTests(unittest.TestCase):
         self.assertIn("[已验收项](001-demo/tasks.md)", accepted_line)
         self.assertEqual(result.count("progress-id:fixed"), 1)
         self.assertLess(result.index("已验收项"), result.index("仍待观察"))
+
+    def test_accepted_tasks_are_muted_in_date_order_and_restored_when_reopened(self):
+        done = {"id": "completed", "title": "已验收待办", "date": "2026-12-06", "status": "已验收",
+                "next": "验收完成", "link": "001-demo/tasks.md"}
+        active = {"title": "待重开待办", "date": "2026-12-05", "status": "已安装，待验收", "next": "重开"}
+        result = overview.with_updates(self.root, self.text, {"tasks": [active, done]})
+        self.assertLess(result.index(done["title"]), result.index(active["title"]))
+        accepted = next(line for line in result.splitlines() if done["title"] in line)
+        self.assertEqual(accepted.count(overview.MUTED_CELL), 5)
+        self.assertIn("[已验收待办](001-demo/tasks.md)", accepted)
+        self.assertEqual(result, overview.with_updates(self.root, result, {}))
+        self.assertIn("[已验收待办](specs/001-demo/tasks.md)", overview.reading_entry(self.root, result))
+        reopened = dict(done, id="T-002", status="待复验")
+        reopened.pop("link")
+        result = overview.with_updates(self.root, result, {"tasks": [reopened]})
+        self.assertIn("| T-002 | 2026-12-06 | [已验收待办](001-demo/tasks.md)", result)
+        self.assertNotIn(overview.MUTED_CELL, result)
 
     def test_upsert_uses_id_across_renames_and_title_across_link_changes(self):
         record = {"id": "editor-jump", "date": "2026-12-04", "title": "编辑器跳动",
