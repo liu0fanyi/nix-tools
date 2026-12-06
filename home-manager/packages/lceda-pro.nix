@@ -27,6 +27,12 @@ let
       bsdtar -xf "$src"
       runHook postUnpack
     '';
+    postPatch = ''
+      # This release disables Chromium's sandbox in desktop startup even
+      # though its renderer uses a sandboxed zygote. Keep normal brokering.
+      substituteInPlace lceda-pro/resources/app/app.js \
+        --replace-fail ',Te.app.commandLine.appendSwitch("no-sandbox");function u5e' ';function u5e'
+    '';
     dontConfigure = true;
     dontBuild = true;
     # Preserve upstream Electron/native modules; run them in an FHS environment.
