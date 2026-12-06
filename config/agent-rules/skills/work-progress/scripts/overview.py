@@ -18,7 +18,7 @@ END = "<!-- recent-commits:end -->"
 TABLES = {"tasks": "待办", "bugs": "Bug"}
 COLUMNS = ("ID", "日期", "条目", "状态", "下一步")
 NO_DATE = "—"
-CLOSED_BUG_STATES = {"已关闭", "已验收", "已结项"}
+COMPLETED_STATES = {"已关闭", "已验收", "已结项"}
 MUTED_CELL = '<span style="opacity:0.68;filter:grayscale(1)">'
 CELL_END = "</span>"
 ROW_ID = re.compile(r" <!-- progress-id:([a-z0-9][a-z0-9_-]*) -->$")
@@ -147,13 +147,12 @@ def update_table(text, heading, records):
         legacy_columns = len(COLUMNS) - len(header)
         missing_cells = ["", NO_DATE][:legacy_columns]
         rows = [missing_cells + row for row in body]
-        if is_bug_table:
-            rows = [
-                [cell[len(MUTED_CELL):-len(CELL_END)]
-                 if cell.startswith(MUTED_CELL) and cell.endswith(CELL_END) else cell
-                 for cell in row]
-                for row in rows
-            ]
+        rows = [
+            [cell[len(MUTED_CELL):-len(CELL_END)]
+             if cell.startswith(MUTED_CELL) and cell.endswith(CELL_END) else cell
+             for cell in row]
+            for row in rows
+        ]
     elif records is None:
         return text
 
@@ -206,15 +205,14 @@ def update_table(text, heading, records):
             rows.append([f"{prefix}-{next_number:03d}", *cells])
             next_number += 1
     rows.sort(key=lambda row: (
-        not is_bug_table or row[3] not in CLOSED_BUG_STATES,
+        not is_bug_table or row[3] not in COMPLETED_STATES,
         "" if row[1] == NO_DATE else row[1],
     ), reverse=True)
-    if is_bug_table:
-        rows = [
-            [f"{MUTED_CELL}{cell}{CELL_END}" for cell in row]
-            if row[3] in CLOSED_BUG_STATES else row
-            for row in rows
-        ]
+    rows = [
+        [f"{MUTED_CELL}{cell}{CELL_END}" for cell in row]
+        if row[3] in COMPLETED_STATES else row
+        for row in rows
+    ]
     rendered = (f"<!-- progress-next-number: {next_number} -->\n\n"
                 + "\n".join(map(markdown_row, (COLUMNS, ("---",) * len(COLUMNS), *rows))) + "\n")
     if tables:
