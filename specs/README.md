@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [PC 原生发布的宿主执行与旧监听器依赖修复已通过隔离验收，待正常 rerun 应用。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [本机可在 Fuzzel 搜索「系统监控」，也可通过 `just system-monitor` 打开浮窗。首行显示整机 CPU、内存与系统盘 I/O。](010-host-configuration/tasks.md#系统盘与进程监控浮窗2026-11-21)
 - [Tag Browser 的滚动日志已捕获主进程内存峰值；新增按类别记录与 RSS 突变触发，实机隔离采样和完整系统构建通过，待用户应用。](010-host-configuration/tasks.md#tag-browser-cpu-滚动采样tc2026-11-20)
 - [缺少单个登记来源时其余工程仍可同步，Trime 旧摘要保留，已补同步三份工程总纲。](001-spec-driven-workflow/tasks.md#缺失来源的同步隔离)
@@ -38,14 +39,22 @@
 
 - [菜谱食材别名尚未全面归一，整理结果仍是 AI 草稿。](010-host-configuration/tasks.md)
 
+## Bug
+
+<!-- progress-next-number: 2 -->
+
+| ID | 日期 | 条目 | 状态 | 下一步 |
+| --- | --- | --- | --- | --- |
+| B-001 | 2026-12-06 | [PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --> | 修复已验，待应用 | 正常 rerun 后核对实际 target 与宿主就绪校验。 |
+
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-06 · Run PC native releases in the host user manager · `a1b711c`
+- 2026-11-26 · Pin Knowledge Cards 0.1.27 for the PC · `bd78347`
+- 2026-11-26 · Pin Knowledge Cards 0.1.26 for the PC · `ca7edeb`
+- 2026-11-26 · Pin Knowledge Cards 0.1.25 and restore its runtime from trusted caches · `89a5514`
+- 2026-11-24 · Pin verified Knowledge Cards 0.1.24 for the PC · `39820d8`
+- 2026-11-23 · Refresh the Knowledge Cards desktop release overview · `b56cd49`
 - 2026-11-23 · Pin verified Knowledge Cards 0.1.23 for the PC · `3e614ae`
 - 2026-11-23 · Capture Tag Browser memory spikes in rolling logs · `334c6b6`
-- 2026-11-23 · Pin verified Knowledge Cards 0.1.22 for the PC · `5e77e8e`
-- 2026-11-23 · Refresh the desktop release overview · `11f9c47`
-- 2026-11-23 · Pin verified Knowledge Cards 0.1.21 for the PC · `aa11ded`
-- 2026-11-23 · Refresh the desktop release overview · `70ceedd`
-- 2026-11-23 · Pin verified Knowledge Cards 0.1.19 for the PC · `eef1755`
-- 2026-11-22 · Pin verified Knowledge Cards 0.1.18 for the PC · `d1d0b92`
 <!-- recent-commits:end -->
