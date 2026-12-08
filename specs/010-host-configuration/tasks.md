@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.1
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.1。此包包含原生 T 拖拽建框、默认 Helix、扩大编辑区及双 Esc 退焦。
+- [ ] 用户按日常流程更新工作站并核对应用菜单启动版本。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/7kgc4p3bjn66zvfjdnxsk754xr1z4xmq-bevy-sketch-0.2.1`。发行源码为 `2e84c338254bb42058115d51a98435f5afc3edf3`。[Bevy Sketch 0.2.1](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.1)
+
 ### Bevy Sketch Linux 0.2.0
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.0 Cachix 路径。包包含本机 Helix 编辑和原生 Wayland 支持。
