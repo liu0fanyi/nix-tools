@@ -6,7 +6,7 @@
 - [x] 核对 Cachix 签名、包路径、桌面文件、产品版本与 PC 主机配置求值。
 - [ ] 用户按日常流程更新工作站，并从应用菜单打开 Bevy Sketch。
 
-正式包 `/nix/store/cdmgc1s8qdcmk3cjak79y2zb6l754ann-bevy-sketch-0.1.0` 已签名缓存，产品源码 `a77d0ce96449e4fb0b3b2d962c6f2983d8ed4a0f`。应用更新由用户执行；产品功能与原生画板验收由 [Sketch 规格](https://github.com/liu0fanyi/bevy-sketch/blob/a77d0ce96449e4fb0b3b2d962c6f2983d8ed4a0f/specs/003-native-workspace/tasks.md#linux-正式发行) 跟踪。
+正式包 `/nix/store/cdmgc1s8qdcmk3cjak79y2zb6l754ann-bevy-sketch-0.1.0` 已签名缓存，产品源码 `a77d0ce96449e4fb0b3b2d962c6f2983d8ed4a0f`。应用更新由用户执行；产品功能与原生画板验收由 [Sketch 规格](https://github.com/liu0fanyi/bevy-sketch/blob/95f720f4b9487be8e2e25cabf7da343ee84a8ee4/specs/003-native-workspace/tasks.md#linux-正式发行) 跟踪。
 
 ## 当前状态导航（2026-10-21 整理）
 
