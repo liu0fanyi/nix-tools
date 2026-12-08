@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+OPTIONAL_REGISTRATIONS = {'register_learning_map', 'register_book_cover'}
 CONFIG_KEYS = {'schema','package','frontend','manager','file_server_package','backend_proof','frontend_proof','tag_source','dufs_source','browser_source'}
 CASES = {'basic_manifest','basic_locations','unsigned_sync_rejected','anonymous_rejected','foreign_origin_rejected','served_assets','fresh','aliases_content_reload','progress_conflict','unknown_operation','shared_wasm','cleaned'}
 PROTOCOLS = {'bundle':1,'api':1,'namespace':'canonical-v2','storage_receipt':'dufs-plus:workspace-namespace:v1','bridge':'fixed-shared-revision'}
@@ -127,9 +128,10 @@ def controls():
 
 def create(config_file):
     config_file=Path(config_file).resolve();c=read(config_file)
-    if (set(c) not in (CONFIG_KEYS, CONFIG_KEYS | {'register_learning_map'}) or c['schema']!=1
+    if (not CONFIG_KEYS <= set(c) <= CONFIG_KEYS | OPTIONAL_REGISTRATIONS or c['schema']!=1
             or any(not isinstance(c[k],str) or not Path(c[k]).is_absolute() for k in CONFIG_KEYS-{'schema'})
-            or type(c.get('register_learning_map', False)) is not bool):
+            or any(type(c.get(key, False)) is not bool for key in OPTIONAL_REGISTRATIONS)
+            or sum(c.get(key, False) for key in OPTIONAL_REGISTRATIONS) > 1):
         raise ValueError('Explicit bundle-v1 configuration required')
     for k in ['package','frontend','manager','file_server_package']:output(c[k])
     result={'schema':1,'kind':'native-application-bundle-v1','config':record(config_file),'configuration':c,'protocols':PROTOCOLS,
@@ -166,6 +168,8 @@ def prepare(bundle,result,scope, *, perform=False, run=subprocess.run):
     if c.get('register_learning_map'):
         if scope != 'nuc':raise ValueError('Learning registration is scoped to NUC')
         args.append('--register-learning-map')
+    if c.get('register_book_cover'):
+        args.append('--register-book-cover')
     if perform:args.append('--prepare')
     return run(args,check=True)
 

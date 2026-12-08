@@ -48,6 +48,13 @@ class BundleTests(unittest.TestCase):
             config.update(schema=1,register_learning_map=value)
             path=self.root/'config.json';path.write_text(json.dumps(config))
             with self.assertRaisesRegex(ValueError,'bundle-v1 configuration'):b.create(path)
+    def test_book_cover_registration_can_be_prepared_on_both_scopes(self):
+        self.bundle['configuration']['register_book_cover'] = True
+        for scope in ('pc', 'nuc'):
+            run = Mock()
+            b.prepare(self.bundle, self.report, scope, perform=True, run=run)
+            self.assertEqual(run.call_args.args[0][-2:], ['--register-book-cover', '--prepare'])
+
     def test_reject_scope(self):
         run=Mock()
         with self.assertRaises(ValueError):b.prepare(self.bundle,self.report,'all',run=run)

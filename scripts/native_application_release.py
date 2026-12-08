@@ -65,6 +65,23 @@ def workspace_ai_binding(content, token_path):
     return updated
 
 
+def book_cover_binding(content, scope):
+    """Install only the verified PC-to-NUC web cover route in this transaction."""
+    settings = {
+        'pc': ('book_cover_origins', {'nuc': 'http://nuc.local:5006'}),
+        'nuc': ('book_cover_sources', ['http://127.0.0.1:5006']),
+    }
+    key, value = settings[scope]
+    parsed = tomllib.loads(content)
+    if key in parsed:
+        raise ValueError('Book cover route already configured')
+    literal = '{ nuc = "http://nuc.local:5006" }' if scope == 'pc' else '["http://127.0.0.1:5006"]'
+    result = f'{key} = {literal}\n' + content
+    if tomllib.loads(result) != {**parsed, key: value}:
+        raise ValueError('Unrelated application or permission change')
+    return result
+
+
 def learning_startup_binding(content, target, before_sha, after_sha):
     """Rebind exactly the existing entry digest; retain every other startup input."""
     control = json.loads(content)
@@ -314,7 +331,7 @@ class Manager:
             if executable.name!='tag-all-core' or executable.parent.name!='bin':raise ValueError('Unexpected native command')
             namespace_package(state,executable.parent.parent)
 
-    def plan(self, package, frontend, register_learning_map=False, register_workspace_ai=False):
+    def plan(self, package, frontend, register_learning_map=False, register_workspace_ai=False, register_book_cover=False):
         package, frontend = Path(package), Path(frontend)
         for path in (package, frontend):
             if not re.fullmatch(r'/nix/store/[a-z0-9]{32}-[^/]+', str(path)) or not path.is_dir():
@@ -336,9 +353,11 @@ class Manager:
                 'frontend_sha256': fingerprint(frontend), 'previous_outputs': sorted(set(previous)),
                 'pointer_before': digest(private(pointer)) if pointer.exists() else None,
                 'state_policy': 'reuse-current-state-never-restore-backup'}
-        if register_learning_map and register_workspace_ai: raise ValueError("Only one registration per release")
-        if register_learning_map or register_workspace_ai:
-            if self.scope.name != 'nuc': raise ValueError('Application registration is scoped to NUC')
+        if sum((register_learning_map, register_workspace_ai, register_book_cover)) > 1:
+            raise ValueError("Only one registration per release")
+        if register_learning_map or register_workspace_ai or register_book_cover:
+            if not register_book_cover and self.scope.name != 'nuc':
+                raise ValueError('Application registration is scoped to NUC')
             private_root = self.scope.states[0].parent
             config = private_root / 'config/application-entry.toml'
             root = private_root / 'apps/learning-map'
@@ -352,6 +371,9 @@ class Manager:
                     raise ValueError('Stage verified learning assets in the owned native root first')
                 content = learning_map_binding(config_text, root)
                 extra = {'root': str(root)}
+            elif register_book_cover:
+                content = book_cover_binding(config_text, self.scope.name)
+                extra = {'kind': 'book-cover'}
             else:
                 token = private(private_root / 'config/workspace-ai-gateway-token')
                 content = workspace_ai_binding(config_text, token)
@@ -375,8 +397,8 @@ class Manager:
                     'sha256': hashlib.sha256(updated.encode()).hexdigest()}
         return plan
 
-    def prepare(self, package, frontend, register_learning_map=False, register_workspace_ai=False):
-        plan = self.plan(package, frontend, register_learning_map, register_workspace_ai)
+    def prepare(self, package, frontend, register_learning_map=False, register_workspace_ai=False, register_book_cover=False):
+        plan = self.plan(package, frontend, register_learning_map, register_workspace_ai, register_book_cover)
         root = self.scope.release_root
         if not root.exists():
             root.mkdir(mode=0o700)
@@ -438,13 +460,16 @@ class Manager:
         registration = plan.get('application_registration')
         if registration:
             expected = self.scope.states[0].parent / 'config/application-entry.toml'
-            if self.scope.name != 'nuc' or registration['target'] != str(expected):
+            if (self.scope.name != 'nuc' and registration.get('kind') != 'book-cover') or registration['target'] != str(expected):
                 raise ValueError('Unexpected application configuration target')
             source = private(release / 'learning-map-entry.toml')
             if digest(source) != registration['sha256'] or source.read_text() != registration['content']:
                 raise ValueError('Prepared application registration drifted')
             allowed = (registration['before_sha256'], registration['sha256']) if rollback else (registration['before_sha256'],)
             if digest(private(expected)) not in allowed: raise ValueError('Private application configuration drifted')
+            if registration.get('kind') == 'book-cover' and not rollback:
+                if book_cover_binding(private(expected).read_text(), self.scope.name) != source.read_text():
+                    raise ValueError('Unrelated book cover registration change')
             if registration.get('kind') == 'workspace-ai':
                 token = private(expected.parent / 'workspace-ai-gateway-token')
                 if registration['token'] != str(token) or digest(token) != registration['token_sha256']:
@@ -599,6 +624,7 @@ def main():
     action.add_argument('--prepare', action='store_true'); action.add_argument('--apply'); action.add_argument('--rollback')
     parser.add_argument('--register-learning-map', action='store_true', help='Bind the staged independent learning root in the same transaction')
     parser.add_argument('--register-workspace-ai', action='store_true', help='Register the staged private inference gateway in the existing transaction')
+    parser.add_argument('--register-book-cover', action='store_true', help='Install the PC-to-NUC book cover Web route with the matching native application')
     parser.add_argument('--package'); parser.add_argument('--frontend'); parser.add_argument('--editors-saved', action='store_true')
     parser.add_argument('--host-worker', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -616,9 +642,9 @@ def main():
     else:
         if not args.package or not args.frontend: parser.error('--package and --frontend required')
         if args.prepare:
-            result = {'prepared': str(manager.prepare(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai)), 'activated': False}
+            result = {'prepared': str(manager.prepare(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai, args.register_book_cover)), 'activated': False}
         else:
-            plan = manager.plan(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai)
+            plan = manager.plan(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai, args.register_book_cover)
             result = {'scope': args.scope, 'package': plan['package'], 'frontend': plan['frontend'], 'core_units': list(manager.scope.units), 'processing_idle': True, 'activated': False}
     print(json.dumps(result, indent=2))
 

@@ -10,6 +10,20 @@ import native_application_release as release
 from native_application_release import replace_command, command_line
 
 
+class BookCoverBinding(unittest.TestCase):
+    def test_only_the_fixed_cover_settings_change(self):
+        original = 'lan = true\n[[shared_roots]]\nid = "documents"\n'
+        baseline = release.tomllib.loads(original)
+        for scope, change in (
+            ('pc', {'book_cover_origins': {'nuc': 'http://nuc.local:5006'}}),
+            ('nuc', {'book_cover_sources': ['http://127.0.0.1:5006']}),
+        ):
+            content = release.book_cover_binding(original, scope)
+            self.assertEqual(release.tomllib.loads(content), {**baseline, **change})
+            with self.assertRaisesRegex(ValueError, 'already configured'):
+                release.book_cover_binding(content, scope)
+
+
 class CommandBoundary(unittest.TestCase):
     def setUp(self):
         self.old = '/nix/store/' + 'a' * 32 + '-tag-all-workspace-native-0.1.0/bin/tag-all-core'
