@@ -162,6 +162,7 @@ let
 
   screenCut = import ../../packages/screen-cut.nix { inherit pkgs; };
   knowledgeCards = import ../../packages/knowledge-cards.nix { inherit pkgs; };
+  bevySketch = import ../../packages/bevy-sketch.nix { inherit pkgs; };
   screenRecordEdit = pkgs.writeShellApplication {
     name = "screen-record-edit";
     text = ''
@@ -416,7 +417,7 @@ in
         # such as the official Linux WeChat client.
         pkgs.xwayland-satellite
       ]
-      ++ lib.optionals isLiuBigpc [ knowledgeCards pkgs.satty screenMark screenshotEdit pkgs.wf-recorder screenRecordToggle screenRecordAudio screenRecordEdit ]
+      ++ lib.optionals isLiuBigpc [ knowledgeCards bevySketch pkgs.satty screenMark screenshotEdit pkgs.wf-recorder screenRecordToggle screenRecordAudio screenRecordEdit ]
       ++ lib.optionals (pkgs.stdenv.hostPlatform.system == "x86_64-linux") [ screenCut ]
       ++ lib.optionals (!isNixOS) [
         niriPackage

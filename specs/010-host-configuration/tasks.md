@@ -1,5 +1,13 @@
 # 任务
 
+### Bevy Sketch Linux 0.1.0
+
+- [x] 固定正式包运行路径与 `liu-bigpc` 的 Home Manager 安装入口，系统更新前校验 Cachix。
+- [x] 核对 Cachix 签名、包路径、桌面文件、产品版本与 PC 主机配置求值。
+- [ ] 用户按日常流程更新工作站，并从应用菜单打开 Bevy Sketch。
+
+正式包 `/nix/store/cdmgc1s8qdcmk3cjak79y2zb6l754ann-bevy-sketch-0.1.0` 已签名缓存，产品源码 `a77d0ce96449e4fb0b3b2d962c6f2983d8ed4a0f`。应用更新由用户执行；产品功能与原生画板验收由 [Sketch 规格](https://github.com/liu0fanyi/bevy-sketch/blob/a77d0ce96449e4fb0b3b2d962c6f2983d8ed4a0f/specs/003-native-workspace/tasks.md#linux-正式发行) 跟踪。
+
 ## 当前状态导航（2026-10-21 整理）
 
 本文件保留历次构建和验收证据；日期较早的“未 switch”只描述当时状态，不能覆盖后续记录，也不能作为当前系统尚未激活的证明。没有明确实机证据的事项继续待验收。

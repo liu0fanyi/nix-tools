@@ -156,6 +156,7 @@
         zlib-cli = pkgs.callPackage ./home-manager/packages/zlib-cli.nix { };
         clipboard-sync = clipboardSyncPackage;
         tag-browser = inputs.tag-browser-src.packages.${system}.default;
+        bevy-sketch = import ./packages/bevy-sketch.nix { inherit pkgs; };
         default = clipboardSyncPackage;
       };
 
@@ -165,6 +166,7 @@
       screen-cut-binary-path = (import ./packages/screen-cut.nix { inherit pkgs; }).binaryPath;
       screen-mark-binary-path = (import ./packages/screen-mark.nix { inherit pkgs; }).binaryPath;
       knowledge-cards-binary-path = (import ./packages/knowledge-cards.nix { inherit pkgs; }).binaryPath;
+      bevy-sketch-binary-path = (import ./packages/bevy-sketch.nix { inherit pkgs; }).binaryPath;
 
       homeConfigurations = {
         "liou" = mkHomeConfig "liou" [ ];

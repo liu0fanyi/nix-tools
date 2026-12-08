@@ -2,6 +2,8 @@
 
 ## 需求与验收
 
+- Bevy Sketch：仅在 `liu-bigpc` 的 Home Manager 安装 Linux x86_64 发行包。固定带签名的 Cachix 路径，系统更新前校验缓存并预取运行闭包。保留应用菜单和 `bevy-sketch --version`。PC 配置求值与用户实际激活分别验证。
+
 - Z-Library 终端客户端：固定 heartleo/zlib 官方 Linux x86_64 发行版和 SHA256，以 `zlib-cli` 属性提供 `zlib` 命令，接入 Home Manager；验证独立包及完整 PC/HM 候选。账号由用户交互登录，系统应用和真实搜索下载独立验收，不把网络探测当作下载成功。
 
 - 默认浏览器：普通http/https、HTML/XHTML由Zen打开，Codex仅保留专用深链接而不参与普通网页协议回退；即时修复与声明式持久配置一致，保留磁力/种子等已有默认关联，完整构建后由用户手动应用。

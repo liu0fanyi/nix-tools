@@ -219,6 +219,21 @@ def main [
         if $cards_copy.exit_code != 0 { error make { msg: $"预取 Knowledge Cards 运行依赖失败：\n($cards_copy.stderr | str trim)" } }
         print $"(ansi green)✓ Knowledge Cards 已命中 Cachix: ($cards_path)(ansi reset)"
 
+        print $"(ansi cyan)Checking Bevy Sketch binary cache...(ansi reset)"
+        let sketch_eval = (nix eval --raw $"($env.PWD)#bevy-sketch-binary-path" | complete)
+        if $sketch_eval.exit_code != 0 { error make { msg: $"无法求值 Bevy Sketch store path：
+($sketch_eval.stderr | str trim)" } }
+        let sketch_path = ($sketch_eval.stdout | str trim)
+        if ($sketch_path | is-empty) { error make { msg: "Bevy Sketch store path 为空，停止部署" } }
+        let sketch_check = (nix path-info --refresh --store $clipboard_cache $sketch_path | complete)
+        if $sketch_check.exit_code != 0 { error make { msg: $"Cachix 尚未发布 Bevy Sketch：($sketch_path)
+($sketch_check.stderr | str trim)" } }
+        let sketch_substituters = $"($clipboard_cache) https://cache.nixos.org"
+        let sketch_copy = (nix build --refresh --no-link --max-jobs 0 --option builders "" --option substituters $sketch_substituters $sketch_path | complete)
+        if $sketch_copy.exit_code != 0 { error make { msg: $"预取 Bevy Sketch 运行依赖失败：
+($sketch_copy.stderr | str trim)" } }
+        print $"(ansi green)✓ Bevy Sketch 已命中 Cachix: ($sketch_path)(ansi reset)"
+
     }
 
     if $use_nixos {
