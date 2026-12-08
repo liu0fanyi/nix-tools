@@ -49,6 +49,26 @@ class OverviewTests(unittest.TestCase):
         self.assertIn(r"\[unsafe\]", result)
         self.assertIn("已确认的下一步", (self.root / "specs/001-demo/tasks.md").read_text())
 
+    def test_dated_tables_use_full_history_and_keep_status_after_tracking_tables(self):
+        status = "## 当前情况\n\n| 日期 | 状态 | 依据 |\n| --- | --- | --- |\n| 2026-12-08 | 已实测 | [记录](001-demo/tasks.md) |"
+        text = (overview.DATED_TABLES + "\n" + self.text).replace("## 最近变化", status + "\n\n## 最近变化")
+        for i in range(9):
+            self.git("commit", "--allow-empty", "-qm", f"feat: 变化 {i}")
+        for i in range(100):
+            self.git("commit", "--allow-empty", "-qm", f"docs: 文档 {i}")
+        with patch.dict("os.environ", {"GIT_COMMITTER_DATE": "2026-12-07T17:00:00+00:00"}):
+            self.git("commit", "--allow-empty", "-qm", "feat: [X|Y]", "-m", "SYNTHETIC_SECRET_BODY")
+
+        item = {"date": "2026-12-08", "title": "待检查", "status": "待验收", "next": "查看记录"}
+        result = overview.with_updates(self.root, text, {"tasks": [item], "bugs": [item]})
+        self.assertLess(result.index("## 待办"), result.index("## Bug"))
+        self.assertLess(result.index("## Bug"), result.index(status))
+        self.assertIn(status, result)
+        table = result.split(overview.START)[1].split(overview.END)[0]
+        self.assertEqual(len(table.strip().splitlines()), 13)
+        self.assertIn(r"| 2026-12-08 | feat: \[X\|Y\] |", table)
+        self.assertNotIn("SYNTHETIC_SECRET_BODY", table)
+
     def test_entry_relocates_links_and_rejects_missing_and_escape(self):
         entry = overview.reading_entry(self.root, self.text)
         self.assertIn("](specs/001-demo/tasks.md)", entry)

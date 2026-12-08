@@ -15,6 +15,7 @@ import tempfile
 
 START = "<!-- recent-commits:start -->"
 END = "<!-- recent-commits:end -->"
+DATED_TABLES = "<!-- work-progress:dated-tables -->"
 TABLES = {"tasks": "待办", "bugs": "Bug"}
 COLUMNS = ("ID", "日期", "条目", "状态", "下一步")
 NO_DATE = "—"
@@ -38,10 +39,15 @@ def repository(path):
     return root, source
 
 
-def recent(root):
-    output = subprocess.check_output([
-        "git", "-C", str(root), "log", "-100", "--no-merges",
-        "--format=%cs%x09%h%x09%s"], text=True)
+def recent(root, dated_tables=False):
+    command = ["git", "-C", str(root), "log", "--no-merges"]
+    if dated_tables:
+        command += ["--date=format-local:%Y-%m-%d", "--format=%cd%x09%h%x09%s"]
+        env = {**os.environ, "TZ": "Asia/Shanghai"}
+    else:
+        command += ["-100", "--format=%cs%x09%h%x09%s"]
+        env = None
+    output = subprocess.check_output(command, env=env, text=True)
     rows = []
     for line in output.splitlines():
         date, sha, subject = line.split("\t", 2)
@@ -49,9 +55,12 @@ def recent(root):
             continue
         # Display commit subjects as text; do not interpret Markdown or HTML.
         subject = re.sub(r"([\\`*_{}\[\]()<>#!|])", r"\\\1", subject)
-        rows.append(f"- {date} · {subject} · `{sha}`")
-    rows.sort(key=lambda row: row[2:12], reverse=True)
-    return "\n".join(rows[:8]) or "- 尚无可显示的功能提交。"
+        rows.append((date, subject, f"`{sha}`"))
+    rows.sort(key=lambda row: row[0], reverse=True)
+    if dated_tables:
+        header = [("日期", "变化", "提交"), ("---", "---", "---")]
+        return "\n" + "\n".join(map(markdown_row, header + rows)) + "\n"
+    return "\n".join("- " + " · ".join(row) for row in rows[:8]) or "- 尚无可显示的功能提交。"
 
 
 def refreshed(root, text):
@@ -59,7 +68,7 @@ def refreshed(root, text):
         raise ValueError("specs/README.md needs exactly one recent-commits marker pair")
     before, rest = text.split(START)
     _, after = rest.split(END)
-    return before + START + "\n" + recent(root) + "\n" + END + after
+    return before + START + "\n" + recent(root, DATED_TABLES in text) + "\n" + END + after
 
 
 def markdown_row(cells):
@@ -117,10 +126,13 @@ def update_table(text, heading, records):
     if not sections:
         if records is None:
             return text
-        recent_heading = re.search(r"^## 最近变化[ \t]*$", text, re.M)
-        if not recent_heading:
+        following_headings = "最近变化"
+        if DATED_TABLES in text:
+            following_headings = ("当前情况|" if is_bug_table else "Bug|当前情况|") + following_headings
+        following = re.search(r"^## (?:" + following_headings + r")[ \t]*$", text, re.M)
+        if not following:
             raise ValueError("Missing overview section: " + heading)
-        position = recent_heading.start()
+        position = following.start()
         text = text[:position] + f"## {heading}\n\n" + text[position:]
         return update_table(text, heading, records)
     if len(sections) != 1:
