@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.2
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.2。此包在同一窗口填写账号和密码，并通过系统密钥环恢复节点登录。
+- [ ] 用户按日常流程更新工作站并核对应用菜单启动版本。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/n02njfv29kbcfvp5xbk6nc05136h3hxz-bevy-sketch-0.2.2`。发行源码为 `6301c9ed016b361fbd4c4c65d00bd7833db121bb`。[Bevy Sketch 0.2.2](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.2)
+
 ### Bevy Sketch Linux 0.2.1
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.1。此包包含原生 T 拖拽建框、默认 Helix、扩大编辑区及双 Esc 退焦。
