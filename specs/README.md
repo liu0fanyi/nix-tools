@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [Bevy Sketch 0.1.0 已接入 PC 的 Cachix 安装配置，待用户更新。](010-host-configuration/tasks.md#bevy-sketch-linux-010)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [嘉立创 EDA 4.1.126 已通过桌面启动验收，API Gateway 与 EDA Agent 均已连接。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
@@ -46,10 +47,11 @@
 
 ## 待办
 
-<!-- progress-next-number: 3 -->
+<!-- progress-next-number: 4 -->
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
+| T-003 | 2026-12-08 | [Bevy Sketch 0.1.0 的 PC 安装](010-host-configuration/tasks.md#bevy-sketch-linux-010) <!-- progress-id:bevy-sketch-pc-first-release --> | 待用户应用 | 更新工作站后从应用菜单启动，并核对版本。 |
 | <span style="opacity:0.68;filter:grayscale(1)">T-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">桌面已正常打开，实际包与两个扩展连接已核对。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
 
@@ -64,12 +66,12 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
-- 2026-12-06 · Verify LCEDA Pro desktop and its integration connections · `5721ee6`
-- 2026-12-06 · Keep Chromium sandboxing in LCEDA Pro desktop startup · `96a208f`
-- 2026-12-06 · Show LCEDA Pro startup failure in the overview · `d99859f`
-- 2026-12-06 · Track LCEDA Pro 4.1.126 white screen as B-002 · `642f7fa`
-- 2026-12-06 · Show LCEDA Pro as installed and mute accepted tasks · `ea5b461`
-- 2026-12-06 · Mute accepted tasks in project overviews · `6294962`
-- 2026-12-06 · Close the PC native release issue in the overview · `f3ce845`
-- 2026-12-06 · Verify the PC native release fix after rerun · `3520900`
+- 2026-12-08 · Install Bevy Sketch 0.1.0 from Cachix on the PC · `23d5924`
+- 2026-12-08 · Pin Tag Browser nix.178 on the PC · `dc9d534`
+- 2026-12-08 · Pin Tag Browser nix.177 on the PC · `320b4a2`
+- 2026-12-08 · Deploy the fixed PC to NUC cover route with native application updates · `63e9656`
+- 2026-12-08 · Pin Knowledge Cards 0.1.43 for the PC · `d41119f`
+- 2026-12-08 · Pin Tag Browser nix.176 on the PC · `1b51541`
+- 2026-12-08 · Pin Tag Browser nix.175 on the PC · `129bb8d`
+- 2026-12-08 · Fold long dated project overview tables · `a13eb8f`
 <!-- recent-commits:end -->
