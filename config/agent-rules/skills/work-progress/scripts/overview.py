@@ -205,7 +205,7 @@ def update_table(text, heading, records):
             rows.append([f"{prefix}-{next_number:03d}", *cells])
             next_number += 1
     rows.sort(key=lambda row: (
-        not is_bug_table or row[3] not in COMPLETED_STATES,
+        row[3] not in COMPLETED_STATES,
         "" if row[1] == NO_DATE else row[1],
     ), reverse=True)
     rows = [

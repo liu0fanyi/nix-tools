@@ -119,12 +119,12 @@ class OverviewTests(unittest.TestCase):
         self.assertEqual(result.count("progress-id:fixed"), 1)
         self.assertLess(result.index("已验收项"), result.index("仍待观察"))
 
-    def test_accepted_tasks_are_muted_in_date_order_and_restored_when_reopened(self):
+    def test_accepted_tasks_sort_last_and_restore_when_reopened(self):
         done = {"id": "completed", "title": "已验收待办", "date": "2026-12-06", "status": "已验收",
                 "next": "验收完成", "link": "001-demo/tasks.md"}
         active = {"title": "待重开待办", "date": "2026-12-05", "status": "已安装，待验收", "next": "重开"}
         result = overview.with_updates(self.root, self.text, {"tasks": [active, done]})
-        self.assertLess(result.index(done["title"]), result.index(active["title"]))
+        self.assertLess(result.index(active["title"]), result.index(done["title"]))
         accepted = next(line for line in result.splitlines() if done["title"] in line)
         self.assertEqual(accepted.count(overview.MUTED_CELL), 5)
         self.assertIn("[已验收待办](001-demo/tasks.md)", accepted)
@@ -134,6 +134,7 @@ class OverviewTests(unittest.TestCase):
         reopened.pop("link")
         result = overview.with_updates(self.root, result, {"tasks": [reopened]})
         self.assertIn("| T-002 | 2026-12-06 | [已验收待办](001-demo/tasks.md)", result)
+        self.assertLess(result.index(done["title"]), result.index(active["title"]))
         self.assertNotIn(overview.MUTED_CELL, result)
 
     def test_upsert_uses_id_across_renames_and_title_across_link_changes(self):
