@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.0
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.0 Cachix 路径。包包含本机 Helix 编辑和原生 Wayland 支持。
+- [ ] 用户按日常流程更新工作站并从应用菜单打开。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/pipzgkvgwi08s9qpba1han859hgjh4ix-bevy-sketch-0.2.0`。发行源码为 `62595f38a6a6dd3d327239d1afaa2a9e8cb13608`。[Bevy Sketch 0.2.0](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.0)
+
 ### Bevy Sketch Linux 0.1.0
 
 - [x] 固定正式包运行路径与 `liu-bigpc` 的 Home Manager 安装入口，系统更新前校验 Cachix。
