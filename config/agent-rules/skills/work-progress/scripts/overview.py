@@ -16,6 +16,7 @@ import tempfile
 START = "<!-- recent-commits:start -->"
 END = "<!-- recent-commits:end -->"
 DATED_TABLES = "<!-- work-progress:dated-tables -->"
+TABLE_PREVIEW_ROWS = 8
 TABLES = {"tasks": "待办", "bugs": "Bug"}
 COLUMNS = ("ID", "日期", "条目", "状态", "下一步")
 NO_DATE = "—"
@@ -39,6 +40,42 @@ def repository(path):
     return root, source
 
 
+def fold_table(header, rows):
+    preview = "\n".join(header + rows[:TABLE_PREVIEW_ROWS])
+    remaining = rows[TABLE_PREVIEW_ROWS:]
+    if not remaining:
+        return preview
+    overflow = "\n".join(header + remaining)
+    return (
+        f"{preview}\n\n<details>\n<summary>展开剩余 {len(remaining)} 条</summary>\n\n"
+        f"{overflow}\n\n</details>"
+    )
+
+
+def fold_current_status(text):
+    table_lines = r"(?:^\|[^\n]*\|[ \t]*\n)+"
+    section = re.search(r"^## 当前情况[ \t]*\n(?P<body>.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        return text
+    table = re.search(
+        rf"(?P<main>{table_lines})(?:\n<details>\n<summary>展开剩余 \d+ 条</summary>\n\n"
+        rf"(?P<overflow>{table_lines})\n</details>\n)?",
+        section["body"], re.M,
+    )
+    if not table:
+        return text
+    header = table["main"].splitlines()[:2]
+    rows = table["main"].splitlines()[2:]
+    if table["overflow"]:
+        overflow = table["overflow"].splitlines()
+        if overflow[:2] != header:
+            raise ValueError("Current status preview and expanded table need matching headers")
+        rows += overflow[2:]
+    start = section.start("body") + table.start()
+    end = section.start("body") + table.end()
+    return text[:start] + fold_table(header, rows) + "\n" + text[end:]
+
+
 def recent(root, dated_tables=False):
     command = ["git", "-C", str(root), "log", "--no-merges"]
     if dated_tables:
@@ -58,8 +95,8 @@ def recent(root, dated_tables=False):
         rows.append((date, subject, f"`{sha}`"))
     rows.sort(key=lambda row: row[0], reverse=True)
     if dated_tables:
-        header = [("日期", "变化", "提交"), ("---", "---", "---")]
-        return "\n" + "\n".join(map(markdown_row, header + rows)) + "\n"
+        header = ["| 日期 | 变化 | 提交 |", "| --- | --- | --- |"]
+        return "\n" + fold_table(header, list(map(markdown_row, rows))) + "\n"
     return "\n".join("- " + " · ".join(row) for row in rows[:8]) or "- 尚无可显示的功能提交。"
 
 
@@ -68,7 +105,10 @@ def refreshed(root, text):
         raise ValueError("specs/README.md needs exactly one recent-commits marker pair")
     before, rest = text.split(START)
     _, after = rest.split(END)
-    return before + START + "\n" + recent(root, DATED_TABLES in text) + "\n" + END + after
+    dated_tables = DATED_TABLES in text
+    if dated_tables:
+        before = fold_current_status(before)
+    return before + START + "\n" + recent(root, dated_tables) + "\n" + END + after
 
 
 def markdown_row(cells):

@@ -65,9 +65,30 @@ class OverviewTests(unittest.TestCase):
         self.assertLess(result.index("## Bug"), result.index(status))
         self.assertIn(status, result)
         table = result.split(overview.START)[1].split(overview.END)[0]
-        self.assertEqual(len(table.strip().splitlines()), 13)
+        self.assertEqual(len([line for line in table.splitlines() if line.startswith("| 20")]), 11)
+        self.assertIn("<summary>展开剩余 3 条</summary>", table)
         self.assertIn(r"| 2026-12-08 | feat: \[X\|Y\] |", table)
         self.assertNotIn("SYNTHETIC_SECRET_BODY", table)
+
+    def test_manual_status_folds_and_refills_without_losing_records(self):
+        header = "| 日期 | 状态 | 依据 |\n| --- | --- | --- |\n"
+        rows = [f"| 2026-12-{day:02d} | 状态 {day} | [记录](001-demo/tasks.md) |\n" for day in range(10, 0, -1)]
+        text = (overview.DATED_TABLES + "\n" + self.text).replace(
+            "## 最近变化", "## 当前情况\n\n" + header + "".join(rows) + "\n备注保留。\n\n## 最近变化"
+        )
+        result = overview.refreshed(self.root, text)
+        preview, expanded = result.split("<details>", 1)
+        self.assertIn(rows[7], preview)
+        self.assertIn("<summary>展开剩余 2 条</summary>", expanded)
+        self.assertIn(rows[8], expanded)
+        self.assertTrue(all(result.count(row) == 1 for row in rows))
+        self.assertEqual(overview.refreshed(self.root, result), result)
+
+        edited = result.replace(rows[0], "").replace(rows[9], "")
+        refreshed = overview.refreshed(self.root, edited)
+        self.assertNotIn("<details>", refreshed)
+        self.assertTrue(all(refreshed.count(row) == 1 for row in rows[1:9]))
+        self.assertIn("备注保留。", refreshed)
 
     def test_entry_relocates_links_and_rejects_missing_and_escape(self):
         entry = overview.reading_entry(self.root, self.text)
