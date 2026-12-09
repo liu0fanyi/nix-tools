@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [普通 rerun 的原生服务链接冲突已修正，隔离复验通过。](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突) 待正常系统更新验证。
 - [Bevy Sketch 0.2.5 已签名发布并固定到 PC 的 Cachix 安装配置，待用户更新。](010-host-configuration/tasks.md#bevy-sketch-linux-025)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [嘉立创 EDA 4.1.126 已通过桌面启动验收，API Gateway 与 EDA Agent 均已连接。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
@@ -57,21 +58,22 @@
 
 ## Bug
 
-<!-- progress-next-number: 3 -->
+<!-- progress-next-number: 4 -->
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
+| B-003 | 2026-12-10 | [rerun 的原生服务链接冲突](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突) <!-- progress-id:hm-native-service-link-conflict --> | 配置修复，待实机应用 | 旧配置复现四处冲突，修订通过隔离检查。正常 rerun 后核对 Home Manager 和原生文件服务。 |
 | <span style="opacity:0.68;filter:grayscale(1)">B-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[嘉立创 EDA 4.1.126 启动白屏](010-host-configuration/tasks.md#b-002-嘉立创-eda-41126-启动白屏) <!-- progress-id:lceda-41126-startup-white-screen --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">实机重新启动通过，保留渲染进程沙盒。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">B-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">正常 rerun 后实机确认旧监听器退出自动启动，宿主就绪校验通过。</span> |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-10 · Separate retired native Tag units from Home Manager links · `739bc89`
+- 2026-12-09 · Pin Bevy Sketch 0.2.5 from Cachix on the PC · `ee25fee`
 - 2026-12-09 · Pin Bevy Sketch 0.2.4 from Cachix on the PC · `1b2db17`
 - 2026-12-09 · Pin Bevy Sketch 0.2.3 from Cachix on the PC · `d754264`
 - 2026-12-08 · Pin Bevy Sketch 0.2.2 from Cachix on the PC · `6d5f46d`
 - 2026-12-08 · Pin Bevy Sketch 0.2.1 from Cachix on the PC · `ea00cd3`
 - 2026-12-08 · Pin Bevy Sketch 0.2.0 from Cachix on the PC · `8ee1e47`
 - 2026-12-08 · Pin Tag Browser nix.179 on the PC · `4b77777`
-- 2026-12-08 · Link the PC package to the verified Sketch release record · `aef700e`
-- 2026-12-08 · Install Bevy Sketch 0.1.0 from Cachix on the PC · `23d5924`
 <!-- recent-commits:end -->
