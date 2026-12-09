@@ -5,17 +5,10 @@ let
   sourcePath = "/nix/store/ks216rpf09kfckjx4g06s7xhzpqxvc5m-home-manager-generation";
   source = builtins.appendContext sourcePath { "${sourcePath}" = { path = true; }; };
   unitSource = source + "/home-files/.config/systemd/user";
-  names = [ "tag-all-core.service" "tag-all-tools.service" "tag-native-files.service" "tag-native-workspace.service" ];
-  # The retired TLS unit is still defined for recovery. Its Wants=core pulled
-  # the core back into a start transaction even when its own condition failed.
-  stackTarget = pkgs.runCommand "tag-native-stack.target" {
-    template = unitSource + "/tag-native-stack.target";
-  } ''
-    for property in Wants Upholds; do
-      grep -Fxq "$property=tag-native-workspace.service" "$template"
-    done
-    sed '/^\(Wants\|Upholds\)=tag-native-workspace\.service$/d' "$template" > "$out"
-  '';
+  # Native tool retirement owns the core and retired tools units, the stack
+  # target, and its enablement link. Home Manager only materializes the two
+  # immutable companion units that the release transaction does not replace.
+  companionUnits = [ "tag-native-files.service" "tag-native-workspace.service" ];
   root = "/home/liou/.local/share/tag-all/pc-native";
 in {
   assertions = [ {
@@ -26,12 +19,8 @@ in {
     xdg.configFile = builtins.listToAttrs (map (name: {
       name = "systemd/user/" + name;
       value.source = unitSource + "/" + name;
-    }) names) // {
-      "systemd/user/tag-native-stack.target".source = stackTarget;
-      "systemd/user/default.target.wants/tag-native-stack.target".source = stackTarget;
-    };
-    # Files are stable immutable templates. Do not duplicate the native service
-    # definitions or replace the release manager's version/boot guard drop-ins.
+    }) companionUnits);
+    # Start the persistent runtime target under the existing boot guard.
     home.activation.restoreExistingNativeApplication = lib.hm.dag.entryAfter [ "linkGeneration" "reloadSystemd" ] ''
       if [ -f ${root}/ready ] && [ ! -e ${root}/container-mode ]; then
         ${pkgs.systemd}/bin/systemctl --user daemon-reload

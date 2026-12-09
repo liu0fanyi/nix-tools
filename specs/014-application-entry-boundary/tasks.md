@@ -814,3 +814,9 @@ PC 包在隔离 WebKit 验证共用 Leptos 运行、双 Helix 插入和续写。
 - [x] B-112 切换记录表明，已退役的 TLS 监听器通过 target 拉起了刚停止的核心。隔离执行环境另因无权核对真实二进制触发回退。PC 源配置只从普通 target 删除该监听器的 Wants/Upholds。发布入口承接原宿主临时服务做法，在停服前核对有效依赖和当前二进制。[更新契约](contracts/native-version-update.md#普通pc系统更新的注册保留)
 - [x] 27 项发布及组合门槛单测通过，Nix 离线求值通过。测试模板只删两条旧监听器依赖，并让两个 Home Manager 链接指向同一新 target。真实用户级 systemd 的隔离单元确认，旧监听器虽跳过启动，仍能先拉起核心。新 target 停核后文件和工具服务保持在线。宿主入口只读核对了日常核心二进制与 HTTP 就绪。
 - [x] 2026-12-06 用户正常 rerun。两条 Home Manager 链接指向同一新 target，实际 Wants/Upholds 只剩核心、文件和工具，旧 TLS 监听器保持停用。三个保留服务在线，PC Tag API 返回 200。以正式发布入口使用的宿主用户级 systemd 环境运行预检，核对了真实核心二进制和 HTTP 就绪。本次只读验收，剩余 0 项。
+
+## B-003 普通 rerun 的原生服务链接冲突
+
+- [x] 2026-12-10 正常 `rerun` 命中 Tag Browser 缓存，但 Home Manager 在 `checkLinkTargets` 拒绝继续。T-010 工具退役已把 core、退役 tools、stack target 和 target 启用链接交给原生发布器，普通 NixOS 配置仍声明原四条链接。
+- [x] Home Manager 仅声明 files 和 workspace 两个固定定义，继续按已有守卫启动持久 target。liu-bigpc 求值仅返回这两个配置名。使用当前 Home Manager 的检查脚本及运行链接形状在隔离 HOME 复现四处碰撞。修订后的候选通过碰撞检查，旧代清理保留全部六条链接。验收过程仅只读核对现网，未执行系统切换。
+- [ ] 用户再次正常 `rerun` 后，核对 `home-manager-liou.service` 成功、Tag All 核心与文件服务在线，旧工具依然停用。
