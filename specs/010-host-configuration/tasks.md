@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.3
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.3。此包修复原生排版新建画布退出，并提供工作区切换、重新登录和滚动诊断日志。
+- [ ] 用户按日常流程更新工作站并核对应用菜单启动版本。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/5avmya5yqimwsr4msxq2h0p0m01jkwmf-bevy-sketch-0.2.3`。发行源码为 `d06138b52ff5bc61063b4d3c22c5aa70a17c992c`。[Bevy Sketch 0.2.3](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.3)
+
 ### Bevy Sketch Linux 0.2.2
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.2。此包在同一窗口填写账号和密码，并通过系统密钥环恢复节点登录。
