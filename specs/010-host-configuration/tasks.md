@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.5
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.5。此版可通过 Ctrl+Shift+V 粘贴系统剪贴板里的图片。
+- [ ] 用户更新工作站并从应用菜单核对版本。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/p8aafq92hy6242szaqi3d2rzblb0yck6-bevy-sketch-0.2.5`。发行源码为 `22faeebdda9bc3aa692c57d2d1901126a9c7aefd`。[Bevy Sketch 0.2.5](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.5)
+
 ### Bevy Sketch Linux 0.2.4
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.4。此包修复 Wayland 数位笔悬停和落笔，补充原生笔记保存失败的滚动诊断日志。
