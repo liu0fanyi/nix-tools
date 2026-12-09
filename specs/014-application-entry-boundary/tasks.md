@@ -819,4 +819,4 @@ PC 包在隔离 WebKit 验证共用 Leptos 运行、双 Helix 插入和续写。
 
 - [x] 2026-12-10 正常 `rerun` 命中 Tag Browser 缓存，但 Home Manager 在 `checkLinkTargets` 拒绝继续。T-010 工具退役已把 core、退役 tools、stack target 和 target 启用链接交给原生发布器，普通 NixOS 配置仍声明原四条链接。
 - [x] Home Manager 仅声明 files 和 workspace 两个固定定义，继续按已有守卫启动持久 target。liu-bigpc 求值仅返回这两个配置名。使用当前 Home Manager 的检查脚本及运行链接形状在隔离 HOME 复现四处碰撞。修订后的候选通过碰撞检查，旧代清理保留全部六条链接。验收过程仅只读核对现网，未执行系统切换。
-- [ ] 用户再次正常 `rerun` 后，核对 `home-manager-liou.service` 成功、Tag All 核心与文件服务在线，旧工具依然停用。
+- [x] 2026-12-10 用户确认正常 `rerun` 通过。实机 Home Manager 激活成功，Tag All 核心和文件服务在线，旧工具单元保持停用。
