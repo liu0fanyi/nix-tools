@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.4
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.4。此包修复 Wayland 数位笔悬停和落笔，补充原生笔记保存失败的滚动诊断日志。
+- [ ] 用户按日常流程更新工作站并核对应用菜单启动版本。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/9y8n2a610pkc4wr4m0xqgr26ywav39gv-bevy-sketch-0.2.4`。发行源码为 `86a5fa6057aac04cae4c6c8098ebef50edce7058`。[Bevy Sketch 0.2.4](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.4)
+
 ### Bevy Sketch Linux 0.2.3
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.3。此包修复原生排版新建画布退出，并提供工作区切换、重新登录和滚动诊断日志。
