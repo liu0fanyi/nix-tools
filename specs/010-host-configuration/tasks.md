@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.7
+
+- [x] 固定 liu-bigpc 使用已签名的 0.2.7，支持数位笔在 T 文字工具中拖出文字框。
+- [ ] 手动应用 PC 配置，在 Sketch 核对版本和实体笔拖框。保存回读随 TagAll 修复的应用复测。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/g8fg1ii656ns8y17098hwb51s0xcwcn1-bevy-sketch-0.2.7`，发行源码为 `a19daaefdb86f8d7247140d2d5286602181f8a84`。[Bevy Sketch 0.2.7](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.7)
+
 ### Bevy Sketch Linux 0.2.6
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.6。新版本在桌面入口和终端入口均处理失效的诊断输出。

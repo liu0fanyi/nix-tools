@@ -3,7 +3,7 @@
 ## 当前情况
 - [Cmd+D 偶发卡顿已接入 Fuzzel 启动计时，待工作站应用配置和采集下次卡顿。](010-host-configuration/tasks.md#b-004-cmdd-启动器偶发卡顿)
 - [普通 rerun 的原生服务链接冲突已关闭，实机 Home Manager 激活成功。](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突)
-- [Bevy Sketch 0.2.6 已签名发布并与 Fuzzel 输出修复一起纳入 PC 配置，待手动应用。](010-host-configuration/tasks.md#bevy-sketch-linux-026)
+- [Bevy Sketch 0.2.7 已签名发布并固定到 PC 配置，修复数位笔 T 拖框，待手动应用。](010-host-configuration/tasks.md#bevy-sketch-linux-027)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [嘉立创 EDA 4.1.126 已通过桌面启动验收，API Gateway 与 EDA Agent 均已连接。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
@@ -54,7 +54,7 @@
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
 | T-004 | 2026-12-10 | [嘉立创 EDA 4.1.128](010-host-configuration/tasks.md#嘉立创-eda-41128-更新) <!-- progress-id:lceda-pro-41128 --> | Nix 配置已更新，待启用 | 应用后核对桌面启动、原有错误与两套扩展连接。 |
-| T-003 | 2026-12-08 | [Bevy Sketch 的 PC 安装](010-host-configuration/tasks.md#bevy-sketch-linux-026) <!-- progress-id:bevy-sketch-pc-first-release --> | 待用户应用 | 用同一次 PC 更新应用 0.2.6 和 Fuzzel 修复，再从 Mod+D 打开并核对版本。 |
+| T-003 | 2026-12-08 | [Bevy Sketch 的 PC 安装](010-host-configuration/tasks.md#bevy-sketch-linux-027) <!-- progress-id:bevy-sketch-pc-first-release --> | 待用户应用 | 按日常流程更新 PC 后，核对 0.2.7，并用实体笔复测 T 拖框。 |
 | <span style="opacity:0.68;filter:grayscale(1)">T-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">桌面已正常打开，实际包与两个扩展连接已核对。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
 
@@ -72,6 +72,7 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-10 · Prepare the combined Sketch and Fuzzel PC update · `429e94d`
 - 2026-12-10 · Keep Fuzzel diagnostics out of launched applications · `f52d105`
 - 2026-12-10 · Pin LCEDA Pro 4.1.128 for liu-bigpc · `a9a6924`
 - 2026-12-10 · Pin Tag Browser nix.183 on the PC · `7a8e630`
@@ -79,5 +80,4 @@
 - 2026-12-10 · Pin Tag Browser nix.181 on the PC · `bf2058b`
 - 2026-12-10 · Close B-003 in the project overview · `27ca93c`
 - 2026-12-10 · Pin Tag Browser nix.180 on the PC · `166c3b5`
-- 2026-12-10 · Track Home Manager native link conflict as B-003 · `b3fbdce`
 <!-- recent-commits:end -->
