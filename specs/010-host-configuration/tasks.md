@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.6
+
+- [x] 固定 `liu-bigpc` 使用已签名的 0.2.6。新版本在桌面入口和终端入口均处理失效的诊断输出。
+- [ ] 用户一次应用新版 Sketch 和 [Fuzzel 输出管道修复](#fuzzel-应用输出管道隔离)，从实际菜单核对版本与开窗。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/7sn7qm76d9i76snmfmyk8gxzgzgp3m8l-bevy-sketch-0.2.6`。发行源码为 `01962e030902700f9fc879de1ae91096fbfecf35`。[Bevy Sketch 0.2.6](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.6)
+
 ### Bevy Sketch Linux 0.2.5
 
 - [x] 固定 `liu-bigpc` 使用已签名的 0.2.5。此版可通过 Ctrl+Shift+V 粘贴系统剪贴板里的图片。
