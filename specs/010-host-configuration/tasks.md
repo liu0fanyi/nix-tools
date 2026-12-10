@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.9
+
+- [x] 固定 liu-bigpc 使用已签名的 0.2.9，主窗口标题显示发行版本。
+- [ ] 手动应用 PC 配置，在 Sketch 核对标题栏和命令行的版本。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/xyli4s5rzfzm81c3n02r3ai90py42bl0-bevy-sketch-0.2.9`，发行源码为 `13ff9fcab06598d56695586a85a1b8c94c6912ce`。[Bevy Sketch 0.2.9](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.9)
+
 ### Bevy Sketch Linux 0.2.8
 
 - [x] 固定 liu-bigpc 使用已签名的 0.2.8，包含原生 Helix 自动回显、后台保存和 Z 加笔尖拖拽缩放。
