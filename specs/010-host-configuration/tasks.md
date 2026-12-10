@@ -1,5 +1,12 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.8
+
+- [x] 固定 liu-bigpc 使用已签名的 0.2.8，包含原生 Helix 自动回显、后台保存和 Z 加笔尖拖拽缩放。
+- [ ] 手动应用 PC 配置，在 Sketch 核对版本、笔记自动摆放与实体笔缩放。
+
+Cachix `liu0fanyi-nix` 的 `bevy-sketch-latest` 指向 `/nix/store/3187jm2x2kv5m9d079pwnl6migk35q2q-bevy-sketch-0.2.8`，发行源码为 `6ab44c359e5a011c54300f22314f080811d64d3d`。[Bevy Sketch 0.2.8](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.8)
+
 ### Bevy Sketch Linux 0.2.7
 
 - [x] 固定 liu-bigpc 使用已签名的 0.2.7，支持数位笔在 T 文字工具中拖出文字框。
