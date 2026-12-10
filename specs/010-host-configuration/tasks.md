@@ -1351,6 +1351,13 @@ Nix 属性名为 zlib-cli，运行命令为 zlib；不替换压缩库 pkgs.zlib�
 
 使用 `journalctl --user -b -t fuzzel-startup -o short-precise` 读取。每次启动记录第一条阶段计时。首帧未报时在第 1、5、15、30、60 秒采样等待状态。日志中的首帧为 Fuzzel 的渲染计时，屏幕实际呈现需结合用户观察。
 
+## Fuzzel 应用输出管道隔离
+
+- [x] 用当前 liu-bigpc 的 `Mod+D` 入口在隔离 Niri 会话中复现。Fuzzel 退出后，派生程序继承的 stderr 返回 `EPIPE`。
+- [x] 在 Fuzzel 执行应用前，让应用的 stderr 跟随桌面会话 stdout。Fuzzel 自身 stderr 继续供启动计时采集。新 Niri 配置通过求值和语法检查。
+- [x] 用测试应用核对菜单关闭后的 stderr 可写，带空格和分号的参数原样到达，启动日志仍记录应用扫描和首帧计时。
+- [ ] 与新版 Sketch 一起手动应用 PC 配置，按 `Mod+D` 打开 Sketch，核对窗口和启动计时。
+
 ## 本机磁盘空间告警（2026-11-24）
 
 - [x] 在 `liu-bigpc` 接入 Monit，每分钟检查 `/nix` 所在系统盘与 `/data`，阈值分别为 50 GiB 和 35 GiB。空间不足时发出 Mako 桌面告警，持续不足时每小时提醒。

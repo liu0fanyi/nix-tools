@@ -21,8 +21,13 @@ let
     isNixOS && osConfig != null && osConfig.networking.hostName == "liu-bigpc";
   nixGL = inputs.nix-gl.packages.${pkgs.stdenv.hostPlatform.system}.nixGLDefault;
   niriPackage = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
+  fuzzelLaunch = pkgs.writeShellScript "fuzzel-launch" ''
+    # Fuzzel's stderr pipe only lives while the menu is open. App stderr
+    # follows the session output instead, which the timing logger never captures.
+    exec "$@" 2>&1
+  '';
   fuzzelStartup = pkgs.writeShellScript "fuzzel-startup" ''
-    exec ${lib.getExe pkgs.python3} ${../../scripts/fuzzel-startup.py} ${lib.getExe pkgs.fuzzel}
+    exec ${lib.getExe pkgs.python3} ${../../scripts/fuzzel-startup.py} ${lib.getExe pkgs.fuzzel} --launch-prefix=${fuzzelLaunch}
   '';
 
   # Waybar 没有通用风扇模块；只在存在 hwmon fan*_input 时输出转速，
