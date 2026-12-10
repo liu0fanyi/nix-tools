@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [Cmd+D 偶发卡顿已接入 Fuzzel 启动计时，待工作站应用配置和采集下次卡顿。](010-host-configuration/tasks.md#b-004-cmdd-启动器偶发卡顿)
 - [普通 rerun 的原生服务链接冲突已关闭，实机 Home Manager 激活成功。](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突)
 - [Bevy Sketch 0.2.5 已签名发布并固定到 PC 的 Cachix 安装配置，待用户更新。](010-host-configuration/tasks.md#bevy-sketch-linux-025)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
@@ -58,22 +59,23 @@
 
 ## Bug
 
-<!-- progress-next-number: 4 -->
+<!-- progress-next-number: 5 -->
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
+| B-004 | 2026-12-10 | [Cmd+D 启动器偶发卡顿](010-host-configuration/tasks.md#b-004-cmdd-启动器偶发卡顿) <!-- progress-id:fuzzel-startup-latency --> | 待复现 | 正常 rerun 后核对启动日志。下次卡顿时按时间查首帧和超时样本。 |
 | <span style="opacity:0.68;filter:grayscale(1)">B-003</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-10</span> | <span style="opacity:0.68;filter:grayscale(1)">[rerun 的原生服务链接冲突](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突) <!-- progress-id:hm-native-service-link-conflict --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">用户确认正常 rerun 成功。Home Manager、核心与文件服务均通过实机复核。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">B-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[嘉立创 EDA 4.1.126 启动白屏](010-host-configuration/tasks.md#b-002-嘉立创-eda-41126-启动白屏) <!-- progress-id:lceda-41126-startup-white-screen --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">实机重新启动通过，保留渲染进程沙盒。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">B-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-06</span> | <span style="opacity:0.68;filter:grayscale(1)">[PC 原生发布误回退与旧监听器抢起核心](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖) <!-- progress-id:pc-native-release-host-and-retired-tls --></span> | <span style="opacity:0.68;filter:grayscale(1)">已关闭</span> | <span style="opacity:0.68;filter:grayscale(1)">正常 rerun 后实机确认旧监听器退出自动启动，宿主就绪校验通过。</span> |
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-10 · Pin Tag Browser nix.181 on the PC · `bf2058b`
+- 2026-12-10 · Close B-003 in the project overview · `27ca93c`
 - 2026-12-10 · Pin Tag Browser nix.180 on the PC · `166c3b5`
 - 2026-12-10 · Track Home Manager native link conflict as B-003 · `b3fbdce`
 - 2026-12-10 · Separate retired native Tag units from Home Manager links · `739bc89`
 - 2026-12-09 · Pin Bevy Sketch 0.2.5 from Cachix on the PC · `ee25fee`
 - 2026-12-09 · Pin Bevy Sketch 0.2.4 from Cachix on the PC · `1b2db17`
 - 2026-12-09 · Pin Bevy Sketch 0.2.3 from Cachix on the PC · `d754264`
-- 2026-12-08 · Pin Bevy Sketch 0.2.2 from Cachix on the PC · `6d5f46d`
-- 2026-12-08 · Pin Bevy Sketch 0.2.1 from Cachix on the PC · `ea00cd3`
 <!-- recent-commits:end -->
