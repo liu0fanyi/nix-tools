@@ -440,11 +440,11 @@
       },
       "locked": {
         "exportIgnore": true,
-        "lastModified": 1796869316,
-        "narHash": "sha256-x8rDaqYiN6584Ue1t4he4P69/XtVpmspWJ7S+jTCvF0=",
+        "lastModified": 1796875715,
+        "narHash": "sha256-6h/cPYiPRwSn8kw4X+DIsA1bMaKK7Zbg2b8DBzZnIGs=",
         "ref": "product-stable",
-        "rev": "9a7c6c7d9d422029327fe4c854f21c726c4a26c7",
-        "revCount": 1143,
+        "rev": "3a5dbeb8c20cd6b2604e7d635db5684d70f3872c",
+        "revCount": 1144,
         "type": "git",
         "url": "ssh://git@github.com/liu0fanyi/tag-browser.git"
       },
