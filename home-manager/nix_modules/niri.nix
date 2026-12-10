@@ -21,6 +21,9 @@ let
     isNixOS && osConfig != null && osConfig.networking.hostName == "liu-bigpc";
   nixGL = inputs.nix-gl.packages.${pkgs.stdenv.hostPlatform.system}.nixGLDefault;
   niriPackage = inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.niri;
+  fuzzelStartup = pkgs.writeShellScript "fuzzel-startup" ''
+    exec ${lib.getExe pkgs.python3} ${../../scripts/fuzzel-startup.py} ${lib.getExe pkgs.fuzzel}
+  '';
 
   # Waybar 没有通用风扇模块；只在存在 hwmon fan*_input 时输出转速，
   # 没有风扇（或硬件不暴露转速）时保持空模块，不污染状态栏。
@@ -287,7 +290,10 @@ let
           "    Mod+7 { focus-workspace 7; }\n    Mod+8 { focus-workspace 8; }\n    Mod+9 { focus-workspace 9; }\n"
           "        // Enable numlock on startup, omitting this setting disables it.\n        numlock\n"
         ]
-        ++ lib.optional isLiuBigpc "input {"
+        ++ lib.optionals isLiuBigpc [
+          "Mod+D hotkey-overlay-title=\"Run an Application: fuzzel\" { spawn \"fuzzel\"; }"
+          "input {"
+        ]
       )
       (
         [
@@ -309,13 +315,16 @@ let
           ""
           ""
         ]
-        ++ lib.optional isLiuBigpc ''
-          input {
-              // 数位板跟随当前获得焦点的输出，避免绝对坐标铺满双屏。
-              tablet {
-                  map-to-focused-output
-              }
-        ''
+        ++ lib.optionals isLiuBigpc [
+          ''Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "${fuzzelStartup}"; }''
+          ''
+            input {
+                // 数位板跟随当前获得焦点的输出，避免绝对坐标铺满双屏。
+                tablet {
+                    map-to-focused-output
+                }
+          ''
+        ]
       )
       (builtins.readFile ./default-config.kdl)
     + lib.optionalString isLiuBigpc ''

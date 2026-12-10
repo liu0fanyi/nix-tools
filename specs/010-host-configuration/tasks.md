@@ -1337,6 +1337,15 @@ Nix 属性名为 zlib-cli，运行命令为 zlib；不替换压缩库 pkgs.zlib�
 - [x] 增加 Fuzzel 的「系统监控」启动项。完整系统与 Home Manager 构建通过，核对 `HOME_MANAGER_BACKUP_EXT=hm-backup`。已登记构建产物并通过实机 Fuzzel 搜索打开浮窗。
 - [x] 首行增加整机 CPU 与 RAM，进程 CPU 改按整机总算力计。核对归一化结果、磁盘延迟和 69 列显示。
 
+## B-004 Cmd+D 启动器偶发卡顿
+
+- [x] 确认 `Cmd+D` 直接启动 Fuzzel 1.14.1。12 月 10 日 09:31，scope 开始与图标渲染警告相隔 18.9 秒。两条日志仅给出时间线索，首帧可能早于图标警告。正常 Niri 会话首帧约 20 毫秒，关闭图标无可见提速，用户按键复测成功弹出。
+- [x] 为 liu-bigpc 的 `Cmd+D` 增加本机启动日志。Nix 求值生成的配置通过 `niri validate`。真实 Niri 测试记录到应用扫描、Wayland、字体、图标阶段及首帧。模拟延迟 1.2 秒验证超时采样、首帧去重和日志字段。
+- [ ] 用户手动应用配置，再按一次 `Cmd+D`，确认实际快捷键写入 `fuzzel-startup` 日志。
+- [ ] 卡顿再现时，按实际时间对照启动阶段、Fuzzel/Niri 等待状态及 I/O 和内存压力，定位最长等待点。
+
+使用 `journalctl --user -b -t fuzzel-startup -o short-precise` 读取。每次启动记录第一条阶段计时。首帧未报时在第 1、5、15、30、60 秒采样等待状态。日志中的首帧为 Fuzzel 的渲染计时，屏幕实际呈现需结合用户观察。
+
 ## 本机磁盘空间告警（2026-11-24）
 
 - [x] 在 `liu-bigpc` 接入 Monit，每分钟检查 `/nix` 所在系统盘与 `/data`，阈值分别为 50 GiB 和 35 GiB。空间不足时发出 Mako 桌面告警，持续不足时每小时提醒。
