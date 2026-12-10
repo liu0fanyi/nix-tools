@@ -49,10 +49,11 @@
 
 ## 待办
 
-<!-- progress-next-number: 4 -->
+<!-- progress-next-number: 5 -->
 
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
+| T-004 | 2026-12-10 | [嘉立创 EDA 4.1.128](010-host-configuration/tasks.md#嘉立创-eda-41128-更新) <!-- progress-id:lceda-pro-41128 --> | Nix 配置已更新，待启用 | 应用后核对桌面启动、原有错误与两套扩展连接。 |
 | T-003 | 2026-12-08 | [Bevy Sketch 的 PC 安装](010-host-configuration/tasks.md#bevy-sketch-linux-025) <!-- progress-id:bevy-sketch-pc-first-release --> | 待用户应用 | 按日常流程更新工作站后，从应用菜单启动并核对 0.2.5。 |
 | <span style="opacity:0.68;filter:grayscale(1)">T-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">桌面已正常打开，实际包与两个扩展连接已核对。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
@@ -70,12 +71,12 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-10 · Pin Tag Browser nix.183 on the PC · `7a8e630`
+- 2026-12-10 · Pin Tag Browser nix.182 on the PC · `99e5fa1`
 - 2026-12-10 · Pin Tag Browser nix.181 on the PC · `bf2058b`
 - 2026-12-10 · Close B-003 in the project overview · `27ca93c`
 - 2026-12-10 · Pin Tag Browser nix.180 on the PC · `166c3b5`
 - 2026-12-10 · Track Home Manager native link conflict as B-003 · `b3fbdce`
 - 2026-12-10 · Separate retired native Tag units from Home Manager links · `739bc89`
 - 2026-12-09 · Pin Bevy Sketch 0.2.5 from Cachix on the PC · `ee25fee`
-- 2026-12-09 · Pin Bevy Sketch 0.2.4 from Cachix on the PC · `1b2db17`
-- 2026-12-09 · Pin Bevy Sketch 0.2.3 from Cachix on the PC · `d754264`
 <!-- recent-commits:end -->

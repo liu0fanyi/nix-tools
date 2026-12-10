@@ -997,6 +997,11 @@ ERC返回rule/primitives明细，包含ATTRMATCHCODE与SHOWDANDLING，均为警�
 - [x] 只删除桌面入口的强制开关，在原 FHS 启动器和独立 Xvfb 中重验。修订版的渲染进程成功安装 seccomp 过滤器，窗口采样恢复绘制，未出现共享内存致命错误。原版对照仍全白并复现崩溃。本地 Nix 打包已加入同一处变更。
 - [x] 2026-12-06 用户确认正常启动。实际运行的 `4.1.126.e878aa07` 包已移除桌面入口的强制开关。API Gateway 已握手一个窗口。EDA Agent 扩展一开始在重试 60832，该端口没有 daemon。启动已安装的 v1.22.0 后，扩展 v1.22.0 自动注册并持续心跳。只复验连接，当前 daemon 为用户会话的临时服务。白屏 Bug 已关闭。
 
+### 嘉立创 EDA 4.1.128 更新
+
+- [x] 固定官网 Linux x64 4.1.128 ZIP 及 SHA-256，核对应用版本 `4.1.128.eafc08c8`、内置 Chromium 语言包和桌面沙盒补丁。更新 Nix 包配置，核对 Nix 和补丁后 JavaScript 语法。
+- [ ] 在 liu-bigpc 保存现有工程后应用 Nix 配置，用桌面启动 4.1.128，复现用户所报错误并回读 API Gateway 与 EDA Agent 连接。
+
 ### KiCad Happy 仿真引擎
 
 - [x] 在现有 EDA 模块加上 `pkgs.ngspice`；离线求值确认 liou 的 Home Manager 软件包列表包含 `ngspice-45`。

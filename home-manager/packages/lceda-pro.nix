@@ -10,13 +10,13 @@
   scaleFactor ? null,
 }:
 let
-  version = "4.1.126";
+  version = "4.1.128";
   files = stdenvNoCC.mkDerivation {
     pname = "lceda-pro-files";
     inherit version;
     src = fetchurl {
       url = "https://image.lceda.cn/files/lceda-pro-linux-x64-${version}.zip";
-      sha256 = "sha256-DM/huk8jtN2DWatRUGyxtRlTZgB1zbXsjV8uv1gkErU=";
+      sha256 = "sha256-Rh1bLWAD9kKrlrbccdgMHdMZbFgp+Loey8bfsfHLI/U=";
     };
     nativeBuildInputs = [ libarchive ];
     env.LC_ALL = "C.UTF-8";
@@ -31,7 +31,7 @@ let
       # This release disables Chromium's sandbox in desktop startup even
       # though its renderer uses a sandboxed zygote. Keep normal brokering.
       substituteInPlace lceda-pro/resources/app/app.js \
-        --replace-fail ',Te.app.commandLine.appendSwitch("no-sandbox");function u5e' ';function u5e'
+        --replace-fail ',Ee.app.commandLine.appendSwitch("no-sandbox")' ""
     '';
     dontConfigure = true;
     dontBuild = true;
@@ -41,8 +41,7 @@ let
       runHook preInstall
       mkdir -p "$out/opt"
       cp -r lceda-pro "$out/opt/lceda-pro"
-      # Upstream now ships Chromium's locale packs at the ZIP root.
-      cp -r locales "$out/opt/lceda-pro/"
+      test -f "$out/opt/lceda-pro/locales/en-US.pak"
       chmod +x "$out/opt/lceda-pro/lceda-pro"
       for size in 16 24 32 48 64 96 128 256 512; do
         install -Dm644 "lceda-pro/icon/icon_''${size}x''${size}.png" \
