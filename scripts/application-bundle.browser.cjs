@@ -45,7 +45,10 @@ const {pathToFileURL}=require('node:url');
     }else{
      await page.waitForFunction(key=>localStorage.getItem(key)==='canonical-v2:bundle-fixture',receipt);
      assert.equal(await page.getByText('工作区暂未就绪',{exact:true}).count(),0);
-     await page.getByRole('heading',{name:'Synthetic original file',exact:true}).waitFor();
+     // The underlying file grid can keep a preview of the same Markdown.
+     // Check the opened document itself, never the preview card.
+     await page.locator('[data-markdown-editor] [data-markdown-preview]')
+       .getByRole('heading',{name:'Synthetic original file',exact:true}).waitFor();
      if(mode==='aliases_content_reload') {
       const verify=()=>{
        for(const storage of [localStorage,sessionStorage]) {
