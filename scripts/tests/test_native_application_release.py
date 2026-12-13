@@ -1,8 +1,10 @@
 import importlib.util
 from pathlib import Path
+import re
+import tempfile
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 # These pure checks also run without an active service or access to user data.
 sys.path.insert(0, str(Path(__file__).parents[1]))
@@ -106,6 +108,103 @@ class PcReleaseBoundary(unittest.TestCase):
             live.assert_called_once_with({'MainPID': '123'}, package)
             live.return_value = True
             manager.check_pc_release_environment(plan, rollback=False)
+
+
+class ProcessingGuard(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.state = self.root / 'state'
+        self.package = self.root / 'package'
+        self.marker = self.package / 'share/tag-all/native-processors'
+        self.marker.parent.mkdir(parents=True)
+        self.launcher = str(self.package / 'bin/tag-all-core')
+        matcher = patch.object(release, 'APPLICATION_LAUNCHER', re.escape(self.launcher))
+        matcher.start()
+        self.addCleanup(matcher.stop)
+        self.unit = 'test-core.service'
+        self.connection = 'unix://' + str(self.root / 'tools.sock')
+        self.run = Mock(return_value='[]')
+        scope = release.Scope('fixture', (self.unit,), (self.state,), (self.connection,), (),
+                              self.root / 'releases', self.root / 'units')
+        self.manager = release.Manager(scope, run=self.run)
+        self.core = {'ActiveState': 'active', 'MainPID': '101', 'Requires': '', 'BindsTo': ''}
+        self.tool = {'ActiveState': 'inactive'}
+        self.manager.properties = Mock(side_effect=lambda unit: self.core if unit == self.unit else self.tool)
+        self.manager.unit_input = Mock(return_value={'command': self.launcher})
+        self.manager.native_service_processes = Mock(return_value={101, 102})
+        self.manager.native_processing_status = Mock(return_value=(102, True))
+
+    def test_legacy_package_requires_its_service_even_with_an_inactive_socket_unit(self):
+        self.manager.tasks_idle()
+        self.run.assert_called_once_with(
+            ['podman', '--remote', '--url', self.connection, 'ps', '--format', 'json']
+        )
+        self.manager.native_processing_status.assert_not_called()
+        self.run.return_value = '[{}]'
+        with self.assertRaisesRegex(ValueError, 'containers active'):
+            self.manager.tasks_idle()
+
+    def test_native_package_checks_workers_and_queue_after_legacy_unit_retirement(self):
+        self.marker.write_text('nix-v1\n')
+        self.manager.tasks_idle()
+        self.run.assert_not_called()
+        self.manager.native_service_processes.assert_called_once_with(self.core)
+        self.manager.native_processing_status.assert_called_once_with([self.launcher], self.package)
+
+    def test_busy_native_queue_and_extra_process_block_the_release(self):
+        self.marker.write_text('nix-v1\n')
+        self.manager.native_processing_status.return_value = (102, False)
+        with self.assertRaisesRegex(ValueError, 'Native processing queue active'):
+            self.manager.tasks_idle()
+        self.manager.native_processing_status.return_value = (102, True)
+        self.manager.native_service_processes.return_value = {101, 102, 103}
+        with self.assertRaisesRegex(ValueError, 'Native processing workers active'):
+            self.manager.tasks_idle()
+
+    def test_transitional_units_check_both_processing_families(self):
+        self.marker.write_text('nix-v1\n')
+        for active, dependency in [('active', ''), ('failed', ''), ('inactive', 'test-tools.service')]:
+            with self.subTest(active=active, dependency=dependency):
+                self.tool['ActiveState'] = active
+                self.core['BindsTo'] = dependency
+                self.run.reset_mock()
+                self.manager.native_processing_status.reset_mock()
+                self.manager.tasks_idle()
+                self.run.assert_called_once()
+                self.manager.native_processing_status.assert_called_once()
+
+    def test_offline_checks_persistent_queue_and_native_journal(self):
+        self.marker.write_text('nix-v1\n')
+        self.core.update(ActiveState='inactive', MainPID='0')
+        self.manager.tasks_idle()
+        self.manager.native_processing_status.assert_not_called()
+        self.run.assert_not_called()
+        queue = self.state / 'metadata/transcriptions/jobs'
+        queue.mkdir(parents=True)
+        record = queue / 'task.json'
+        record.write_text('{"status": "queued"}')
+        with self.assertRaisesRegex(ValueError, 'Processing queue active'):
+            self.manager.tasks_idle()
+        record.write_text('{"status": "done"}')
+        journal = self.state / 'native-executors-v1/audio-video/publication'
+        journal.mkdir(mode=0o700, parents=True)
+        (journal / 'owner.json').touch()
+        self.manager.tasks_idle()
+        (journal / 'task.json').touch()
+        with self.assertRaisesRegex(ValueError, 'journal has unfinished work'):
+            self.manager.tasks_idle()
+
+    def test_native_guard_refuses_unknown_profile_and_symlinked_journal(self):
+        self.marker.write_text('nix-v2\n')
+        with self.assertRaisesRegex(ValueError, 'Unknown packaged processing profile'):
+            self.manager.tasks_idle()
+        self.marker.write_text('nix-v1\n')
+        self.state.mkdir()
+        (self.state / 'native-executors-v1').symlink_to(self.root)
+        with self.assertRaisesRegex(ValueError, 'Unsafe native processing journal'):
+            self.manager.tasks_idle()
 
 
 class LearningRegistration(unittest.TestCase):

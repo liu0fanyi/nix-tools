@@ -12,6 +12,8 @@ import re
 import shlex
 import socket
 import sqlite3
+import stat
+import struct
 import subprocess
 import sys
 import time
@@ -24,6 +26,9 @@ MANAGED = '80-tag-version.conf'
 HEADER = '# Managed by tag-native-release\n'
 PC_STACK = 'tag-native-stack.target'
 RETIRED_PC_LISTENER = 'tag-native-workspace.service'
+APPLICATION_LAUNCHER = r'/nix/store/[a-z0-9]{32}-tag-all-workspace-native-0\.1\.0/bin/tag-all-core'
+PROCESSING_JOURNALS = ('archive', 'archive-comic-publication', 'audio-video/workspace',
+                       'audio-video/music', 'audio-video/transcription', 'audio-video/publication')
 
 
 @dataclass(frozen=True)
@@ -137,7 +142,7 @@ def command_line(text):
 
 def replace_command(old, package, frontend):
     arguments = shlex.split(old)
-    if not arguments or not re.fullmatch(r'/nix/store/[a-z0-9]{32}-tag-all-workspace-native-0\.1\.0/bin/tag-all-core', arguments[0]):
+    if not arguments or not re.fullmatch(APPLICATION_LAUNCHER, arguments[0]):
         raise ValueError('Existing native application launcher required')
     key = '--workspace-entry-frontend'
     if arguments.count(key) != 1: raise ValueError('One existing frontend argument required')
@@ -171,11 +176,12 @@ class Manager:
         self.scope, self.run = scope, run
 
     def properties(self, unit):
-        value = self.run(['systemctl', '--user', 'show', unit, '-p', 'LoadState', '-p', 'ActiveState', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'MainPID', '-p', 'ControlGroup'])
+        value = self.run(['systemctl', '--user', 'show', unit, '-p', 'LoadState', '-p', 'ActiveState', '-p', 'FragmentPath', '-p', 'DropInPaths', '-p', 'MainPID', '-p', 'ControlGroup', '-p', 'Requires', '-p', 'BindsTo'])
         return dict(line.split('=', 1) for line in value.splitlines() if '=' in line)
 
-    def unit_input(self, unit):
-        properties = self.properties(unit)
+    def unit_input(self, unit, properties=None):
+        if properties is None:
+            properties = self.properties(unit)
         if properties.get('LoadState') != 'loaded': raise ValueError('Current core unit unavailable')
         paths = [Path(properties['FragmentPath']), *map(Path, shlex.split(properties.get('DropInPaths', '')))]
         for path in sorted((self.scope.unit_root / (unit + '.d')).glob('*.conf')):
@@ -193,17 +199,109 @@ class Manager:
         return {'command': command, 'sources': sources}
 
     def tasks_idle(self):
-        for connection in self.scope.connections:
-            tasks = json.loads(self.run(['podman', '--remote', '--url', connection, 'ps', '--format', 'json']))
-            if tasks: raise ValueError('Processing containers active; pause uploads and wait')
-        for state in self.scope.states:
+        if self.scope.connections and len(self.scope.connections) != len(self.scope.units):
+            raise ValueError('Tool runtime scope does not match the core units')
+        for index, (unit, state) in enumerate(zip(self.scope.units, self.scope.states, strict=True)):
+            properties = self.properties(unit)
+            arguments = shlex.split(self.unit_input(unit, properties)['command'])
+            if not arguments or not re.fullmatch(APPLICATION_LAUNCHER, arguments[0]):
+                raise ValueError('Existing native application launcher required to inspect processing')
+            package = Path(arguments[0]).parent.parent
+            bundled = self.bundled_processing(package)
+            if self.scope.connections and (not bundled or self.legacy_tools_bound(unit, properties)):
+                connection = self.scope.connections[index]
+                tasks = json.loads(self.run(['podman', '--remote', '--url', connection, 'ps', '--format', 'json']))
+                if not isinstance(tasks, list):
+                    raise ValueError('Invalid processing container status')
+                if tasks:
+                    raise ValueError('Processing containers active; pause uploads and wait')
+            if bundled:
+                if properties['ActiveState'] == 'active':
+                    core, idle = self.native_processing_status(arguments, package)
+                    if not idle:
+                        raise ValueError('Native processing queue active; wait before update')
+                    if self.native_service_processes(properties) != {int(properties['MainPID']), core}:
+                        raise ValueError('Native processing workers active; wait before update')
+                elif properties['ActiveState'] not in ('inactive', 'failed') or properties['MainPID'] != '0':
+                    raise ValueError('Native processing service is changing state; retry after it settles')
+                self.native_journals_idle(state)
             for folder in ('music-jobs', 'transcriptions/jobs'):
                 directory = state / 'metadata' / folder
-                if directory.is_symlink(): raise ValueError('Task directory symlink refused')
+                if directory.resolve() != directory:
+                    raise ValueError('Task directory symlink refused')
                 for path in directory.glob('*.json'):
-                    if path.is_symlink() or not path.is_file(): raise ValueError('Unsafe task record')
+                    if path.is_symlink() or not path.is_file():
+                        raise ValueError('Unsafe task record')
                     if json.loads(path.read_text()).get('status') in ('queued', 'running'):
                         raise ValueError('Processing queue active; wait before update')
+
+    def bundled_processing(self, package):
+        marker = package / 'share/tag-all/native-processors'
+        if marker.is_symlink():
+            raise ValueError('Unknown packaged processing profile')
+        if not marker.exists():
+            return False
+        if marker.read_text() != 'nix-v1\n':
+            raise ValueError('Unknown packaged processing profile')
+        return True
+
+    def legacy_tools_bound(self, unit, properties):
+        tool = unit.removesuffix('-core.service') + '-tools.service'
+        dependencies = properties['Requires'].split() + properties['BindsTo'].split()
+        return tool in dependencies or self.properties(tool)['ActiveState'] != 'inactive'
+
+    def native_service_processes(self, properties):
+        group = properties['ControlGroup']
+        if not group.startswith('/') or group == '/' or '..' in Path(group).parts:
+            raise ValueError('Cannot verify native processing service control group')
+        directory = Path('/sys/fs/cgroup') / group.lstrip('/')
+        processes = set(map(int, (directory / 'cgroup.procs').read_text().split()))
+        for subgroup in directory.iterdir():
+            if subgroup.is_dir():
+                raise ValueError('Native processing service has an unexpected child control group')
+        return processes
+
+    def native_processing_status(self, arguments, package):
+        option = '--workspace-entry-dufs-socket'
+        if arguments.count(option) != 1 or arguments.index(option) == len(arguments) - 1:
+            raise ValueError('Native processing control socket is missing from the service')
+        path = Path(arguments[arguments.index(option) + 1] + '.directories')
+        info = path.lstat()
+        if (path.resolve() != path or not stat.S_ISSOCK(info.st_mode)
+                or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600):
+            raise ValueError('Unsafe native processing control socket')
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as stream:
+            stream.settimeout(3)
+            stream.connect(str(path))
+            # PrivateUsers may hide /proc/<pid>/exe from the release manager.
+            # Bind the server's own executable report to its kernel socket PID.
+            credentials = stream.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize('3i'))
+            pid, uid, _ = struct.unpack('3i', credentials)
+            if uid != os.getuid() or pid <= 0:
+                raise ValueError('Native processing control socket has an unexpected owner')
+            stream.sendall(
+                b'GET /tag-api/v1/workspace-directories/processing-status HTTP/1.1\r\n'
+                b'Host: localhost\r\nConnection: close\r\n\r\n'
+            )
+            with http.client.HTTPResponse(stream) as response:
+                response.begin()
+                if response.status != 200:
+                    raise ValueError('Native processing queue status is unavailable')
+                status = json.loads(response.read(1025))
+        if (not isinstance(status, dict) or type(status.get('schema')) is not int or status['schema'] != 1
+                or type(status.get('idle')) is not bool
+                or status.get('program') != str(package / 'libexec/tag-server-workspace')):
+            raise ValueError('Cannot verify the current native processing program or queue')
+        return pid, status['idle']
+
+    def native_journals_idle(self, state):
+        for name in PROCESSING_JOURNALS:
+            directory = state / 'native-executors-v1' / name
+            if directory.resolve() != directory:
+                raise ValueError('Unsafe native processing journal directory')
+            if directory.exists() and any(path.name not in ('lock', 'owner.json') or path.is_symlink()
+                                          or not path.is_file() for path in private(directory, True).iterdir()):
+                raise ValueError('Native processing journal has unfinished work; wait before update')
 
     def live_program(self, properties, package):
         # The entry adapter intentionally remains MainPID while its child runs
@@ -232,7 +330,12 @@ class Manager:
                 for unit in self.scope.units:
                     properties = self.properties(unit)
                     if properties['ActiveState'] != 'active': raise ValueError('Core not active')
-                    if package and not self.live_program(properties, package):
+                    if package and self.bundled_processing(package):
+                        arguments = shlex.split(self.unit_input(unit, properties)['command'])
+                        core, _ = self.native_processing_status(arguments, package)
+                        if core not in self.native_service_processes(properties):
+                            raise ValueError('Native processing control socket is outside the core unit')
+                    elif package and not self.live_program(properties, package):
                         raise ValueError('Expected application binary is not running in the core unit')
                 for port, path, expected in self.scope.probes:
                     connection = http.client.HTTPConnection('127.0.0.1', port, timeout=2)
@@ -322,7 +425,15 @@ class Manager:
         if not rollback:
             for unit in self.scope.units:
                 launcher = Path(shlex.split(plan['units'][unit]['command'])[0])
-                if not self.live_program(self.properties(unit), launcher.parent.parent):
+                package = launcher.parent.parent
+                properties = self.properties(unit)
+                if self.bundled_processing(package):
+                    arguments = shlex.split(plan['units'][unit]['command'])
+                    core, _ = self.native_processing_status(arguments, package)
+                    verified = core in self.native_service_processes(properties)
+                else:
+                    verified = self.live_program(properties, package)
+                if not verified:
                     raise ValueError('Cannot verify the current PC core executable before stopping it')
 
     def namespace_commands(self, commands):
@@ -544,13 +655,14 @@ class Manager:
                 self.check_pc_release_environment(plan, rollback)
             release = Path(release)
             transaction = ConfigurationTransaction(release / 'transaction', self.targets(plan))
-            self.tasks_idle()
             if rollback:
+                self.tasks_idle()
                 phase = self.known_transaction(transaction, plan, release)['phase']
                 if phase not in ('prepared', 'backed-up', 'installing', 'configuration-installed', 'activated', 'rolling-back', 'configuration-restored', 'rollback-failed'): raise ValueError('Release cannot be rolled back from this phase')
             else:
                 self.ready()
                 if transaction.journal.exists(): raise ValueError('Release transaction already exists; explicitly recover or roll back')
+                self.tasks_idle()
                 replacements = {self.scope.unit_root / (unit + '.d') / MANAGED:
                                 {'kind': 'file', 'source': str(release / unit), 'sha256': digest(release / unit)} for unit in self.scope.units}
                 replacements[root / 'current.json'] = {'kind': 'file', 'source': str(release / 'current.json'), 'sha256': digest(release / 'current.json')}
