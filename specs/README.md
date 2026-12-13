@@ -1,6 +1,7 @@
 # Nix 配置与发布工具
 
 ## 当前情况
+- [T-018 已将现有私有网页账号登记到 NUC 待发行配置，尚未激活。](016-application-release-bundle/tasks.md#t-018-nuc-网页管理员)
 - [Cmd+D 偶发卡顿已接入 Fuzzel 启动计时，待工作站应用配置和采集下次卡顿。](010-host-configuration/tasks.md#b-004-cmdd-启动器偶发卡顿)
 - [普通 rerun 的原生服务链接冲突已关闭，实机 Home Manager 激活成功。](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突)
 - [Bevy Sketch 0.2.9 已签名发布并固定到 PC 配置，标题栏显示发行版本，待手动应用。](010-host-configuration/tasks.md#bevy-sketch-linux-029)
@@ -72,12 +73,12 @@
 
 ## 最近变化
 <!-- recent-commits:start -->
+- 2026-12-13 · Bind the existing NUC private web administrator through the release transaction · `6a86446`
+- 2026-12-13 · Use the T-010 native processing preflight from 2eaac9f for the NUC release manager · `9bd1284`
+- 2026-12-13 · Check the opened Markdown in the native bundle browser gate · `af31ae5`
+- 2026-12-11 · Pin Bevy Sketch 0.2.9 from Cachix on the PC · `326f8b5`
 - 2026-12-11 · Pin Bevy Sketch 0.2.8 from Cachix on the PC · `ba6bb64`
 - 2026-12-10 · Pin Bevy Sketch 0.2.7 from Cachix on the PC · `a6175e2`
 - 2026-12-10 · Prepare the combined Sketch and Fuzzel PC update · `429e94d`
 - 2026-12-10 · Keep Fuzzel diagnostics out of launched applications · `f52d105`
-- 2026-12-10 · Pin LCEDA Pro 4.1.128 for liu-bigpc · `a9a6924`
-- 2026-12-10 · Pin Tag Browser nix.183 on the PC · `7a8e630`
-- 2026-12-10 · Pin Tag Browser nix.182 on the PC · `99e5fa1`
-- 2026-12-10 · Pin Tag Browser nix.181 on the PC · `bf2058b`
 <!-- recent-commits:end -->
