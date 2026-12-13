@@ -87,6 +87,46 @@ def book_cover_binding(content, scope):
     return result
 
 
+def shared_admin_binding(content, username):
+    """Add precisely one owner-web principal. Do not create grants or credentials."""
+    current = tomllib.loads(content)
+    if "shared_permissions_admin" in current:
+        raise ValueError("Shared permissions administrator already registered")
+    if sum(a.get("name") == "devices" for a in current.get("applications", [])) != 1:
+        raise ValueError("Registered device centre required")
+    if (not username or len(username.encode()) > 96 or ":" in username
+            or not username.isprintable() or any(c.isspace() for c in username)):
+        raise ValueError("Invalid owner web account")
+    updated = "shared_permissions_admin = " + json.dumps(username, ensure_ascii=False) + "\n" + content
+    if tomllib.loads(updated) != {**current, "shared_permissions_admin": username}:
+        raise ValueError("Unrelated entry change")
+    return updated
+
+
+def owner_web_binding(content, scope, command):
+    if scope.name != "nuc" or not scope.startup_control or scope.units[0] != "tag-nuc-private-core.service":
+        raise ValueError("Only the NUC private service may register its administrator")
+    directory = private(scope.states[0].parent / "config", True)
+    auth = directory / "basic.entries"
+    args = shlex.split(command)
+    for flag, value in (("--workspace-entry-read-only", "false"),
+                        ("--workspace-entry-config", str(directory / "application-entry.toml")),
+                        ("--workspace-entry-auth-file", str(auth))):
+        if args.count(flag) != 1 or args[args.index(flag)+1:args.index(flag)+2] != [value] or any(
+                a.startswith(flag + "=") for a in args):
+            raise ValueError("Expected writable private web entry with fixed authentication")
+    if private(auth).stat().st_size > 4096:
+        raise ValueError("Invalid private web entry")
+    data = auth.read_bytes()
+    pins = json.loads(private(scope.startup_control).read_text())["files"]
+    if pins.get(str(auth)) != hashlib.sha256(data).hexdigest():
+        raise ValueError("Private authentication input changed")
+    fields = data.split()
+    if len(fields) != 2:
+        raise ValueError("Expected one existing web account")
+    return shared_admin_binding(content, fields[0].decode())
+
+
 def learning_startup_binding(content, target, before_sha, after_sha):
     """Rebind exactly the existing entry digest; retain every other startup input."""
     control = json.loads(content)
@@ -442,7 +482,7 @@ class Manager:
             if executable.name!='tag-all-core' or executable.parent.name!='bin':raise ValueError('Unexpected native command')
             namespace_package(state,executable.parent.parent)
 
-    def plan(self, package, frontend, register_learning_map=False, register_workspace_ai=False, register_book_cover=False):
+    def plan(self, package, frontend, register_learning_map=False, register_workspace_ai=False, register_book_cover=False, register_shared_admin=False):
         package, frontend = Path(package), Path(frontend)
         for path in (package, frontend):
             if not re.fullmatch(r'/nix/store/[a-z0-9]{32}-[^/]+', str(path)) or not path.is_dir():
@@ -464,9 +504,9 @@ class Manager:
                 'frontend_sha256': fingerprint(frontend), 'previous_outputs': sorted(set(previous)),
                 'pointer_before': digest(private(pointer)) if pointer.exists() else None,
                 'state_policy': 'reuse-current-state-never-restore-backup'}
-        if sum((register_learning_map, register_workspace_ai, register_book_cover)) > 1:
+        if sum((register_learning_map, register_workspace_ai, register_book_cover, register_shared_admin)) > 1:
             raise ValueError("Only one registration per release")
-        if register_learning_map or register_workspace_ai or register_book_cover:
+        if register_learning_map or register_workspace_ai or register_book_cover or register_shared_admin:
             if not register_book_cover and self.scope.name != 'nuc':
                 raise ValueError('Application registration is scoped to NUC')
             private_root = self.scope.states[0].parent
@@ -482,6 +522,9 @@ class Manager:
                     raise ValueError('Stage verified learning assets in the owned native root first')
                 content = learning_map_binding(config_text, root)
                 extra = {'root': str(root)}
+            elif register_shared_admin:
+                content = owner_web_binding(config_text, self.scope, commands[self.scope.units[0]])
+                extra = {'kind': 'shared-admin'}
             elif register_book_cover:
                 content = book_cover_binding(config_text, self.scope.name)
                 extra = {'kind': 'book-cover'}
@@ -508,8 +551,8 @@ class Manager:
                     'sha256': hashlib.sha256(updated.encode()).hexdigest()}
         return plan
 
-    def prepare(self, package, frontend, register_learning_map=False, register_workspace_ai=False, register_book_cover=False):
-        plan = self.plan(package, frontend, register_learning_map, register_workspace_ai, register_book_cover)
+    def prepare(self, package, frontend, register_learning_map=False, register_workspace_ai=False, register_book_cover=False, register_shared_admin=False):
+        plan = self.plan(package, frontend, register_learning_map, register_workspace_ai, register_book_cover, register_shared_admin)
         root = self.scope.release_root
         if not root.exists():
             root.mkdir(mode=0o700)
@@ -578,6 +621,10 @@ class Manager:
                 raise ValueError('Prepared application registration drifted')
             allowed = (registration['before_sha256'], registration['sha256']) if rollback else (registration['before_sha256'],)
             if digest(private(expected)) not in allowed: raise ValueError('Private application configuration drifted')
+            if registration.get('kind') == 'shared-admin' and not rollback:
+                command = plan['commands'][self.scope.units[0]]
+                if owner_web_binding(private(expected).read_text(), self.scope, command) != source.read_text():
+                    raise ValueError('Prepared owner web administrator changed')
             if registration.get('kind') == 'book-cover' and not rollback:
                 if book_cover_binding(private(expected).read_text(), self.scope.name) != source.read_text():
                     raise ValueError('Unrelated book cover registration change')
@@ -736,6 +783,7 @@ def main():
     action.add_argument('--prepare', action='store_true'); action.add_argument('--apply'); action.add_argument('--rollback')
     parser.add_argument('--register-learning-map', action='store_true', help='Bind the staged independent learning root in the same transaction')
     parser.add_argument('--register-workspace-ai', action='store_true', help='Register the staged private inference gateway in the existing transaction')
+    parser.add_argument('--register-shared-admin', action='store_true', help='Bind the existing NUC private web account to device centre permissions')
     parser.add_argument('--register-book-cover', action='store_true', help='Install the PC-to-NUC book cover Web route with the matching native application')
     parser.add_argument('--package'); parser.add_argument('--frontend'); parser.add_argument('--editors-saved', action='store_true')
     parser.add_argument('--host-worker', action='store_true', help=argparse.SUPPRESS)
@@ -754,9 +802,9 @@ def main():
     else:
         if not args.package or not args.frontend: parser.error('--package and --frontend required')
         if args.prepare:
-            result = {'prepared': str(manager.prepare(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai, args.register_book_cover)), 'activated': False}
+            result = {'prepared': str(manager.prepare(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai, args.register_book_cover, args.register_shared_admin)), 'activated': False}
         else:
-            plan = manager.plan(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai, args.register_book_cover)
+            plan = manager.plan(args.package, args.frontend, args.register_learning_map, args.register_workspace_ai, args.register_book_cover, args.register_shared_admin)
             result = {'scope': args.scope, 'package': plan['package'], 'frontend': plan['frontend'], 'core_units': list(manager.scope.units), 'processing_idle': True, 'activated': False}
     print(json.dumps(result, indent=2))
 

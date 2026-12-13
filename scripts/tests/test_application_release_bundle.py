@@ -14,6 +14,18 @@ class BundleTests(unittest.TestCase):
         self.bundle={'bundle_id':'fixture','controls':[], 'configuration':{'manager':'/fixed-manager','package':'/fixed-backend','frontend':'/fixed-frontend'}}
         self.report={'kind':'native-bundle-check-v1','bundle_id':'fixture','controls':[],'passed':True,'cases':sorted(b.CASES),'cleaned':True,'logs':[b.record(self.log)],'production_access':False,'daily_profile_used':False,'actual_rust_cli':True,'actual_frontend':True,'api_mocked':False}
         self.verifier=patch.object(b,'verify',return_value=self.bundle);self.verifier.start();self.addCleanup(self.verifier.stop)
+    def test_shared_admin_is_opt_in_nuc_only(self):
+        self.bundle["configuration"]["register_shared_admin"] = True
+        run = Mock()
+        with self.assertRaises(ValueError):
+            b.prepare(self.bundle, self.report, "pc", run=run)
+        run.assert_not_called()
+        b.prepare(self.bundle, self.report, "nuc", run=run)
+        flags = run.call_args.args[0]
+        self.assertIn("--register-shared-admin", flags)
+        self.assertNotIn("--prepare", flags)
+        self.assertNotIn("--apply", flags)
+
     def test_valid_current_report(self):b.result_check(self.bundle,self.report)
     def test_report_rejections_before_manager(self):
         for field,value in [('kind','old-check'),('bundle_id','old'),('controls',[{}]),('passed',False),('cases',[]),('cleaned',False),('logs',[]),('production_access',True),('daily_profile_used',True),('actual_rust_cli',False),('actual_frontend',False),('api_mocked',True)]:

@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-OPTIONAL_REGISTRATIONS = {'register_learning_map', 'register_book_cover'}
+OPTIONAL_REGISTRATIONS = {'register_learning_map', 'register_book_cover', 'register_shared_admin'}
 CONFIG_KEYS = {'schema','package','frontend','manager','file_server_package','backend_proof','frontend_proof','tag_source','dufs_source','browser_source'}
 CASES = {'basic_manifest','basic_locations','unsigned_sync_rejected','anonymous_rejected','foreign_origin_rejected','served_assets','fresh','aliases_content_reload','progress_conflict','unknown_operation','shared_wasm','cleaned'}
 PROTOCOLS = {'bundle':1,'api':1,'namespace':'canonical-v2','storage_receipt':'dufs-plus:workspace-namespace:v1','bridge':'fixed-shared-revision'}
@@ -168,6 +168,9 @@ def prepare(bundle,result,scope, *, perform=False, run=subprocess.run):
     if c.get('register_learning_map'):
         if scope != 'nuc':raise ValueError('Learning registration is scoped to NUC')
         args.append('--register-learning-map')
+    if c.get('register_shared_admin'):
+        if scope != 'nuc':raise ValueError('Shared permissions administrator is scoped to NUC')
+        args.append('--register-shared-admin')
     if c.get('register_book_cover'):
         args.append('--register-book-cover')
     if perform:args.append('--prepare')

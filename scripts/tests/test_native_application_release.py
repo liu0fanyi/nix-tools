@@ -207,6 +207,50 @@ class ProcessingGuard(unittest.TestCase):
             self.manager.tasks_idle()
 
 
+
+class SharedAdmin(unittest.TestCase):
+    before = 'lan=true\n[[applications]]\nname="devices"\nroot="/apps/devices"\n[[shared_roots]]\nprefix="art"\n'
+
+    def test_one_field_only(self):
+        after = release.shared_admin_binding(self.before, 'test"account')
+        self.assertEqual(release.tomllib.loads(after), dict(release.tomllib.loads(self.before),
+                                                           shared_permissions_admin='test"account'))
+        self.assertTrue(after.endswith(self.before))
+        for text, user in [(after, "changed"), ("lan=true", "owner"), (self.before, ""),
+                           (self.before, "a:b"), (self.before, "bad\nname")]:
+            with self.assertRaises(ValueError):
+                release.shared_admin_binding(text, user)
+
+    def test_recheck_pinned_identity_before_switch(self):
+        from tempfile import TemporaryDirectory
+        from dataclasses import replace
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            config = root / "private/config"
+            config.mkdir(mode=0o700, parents=True)
+            auth = config / "basic.entries"
+            pin = root / "control"
+            auth.write_text("owner synthetic")
+            auth.chmod(0o600)
+            pin.write_text(release.json.dumps({"files": {str(auth): release.digest(auth)}}))
+            pin.chmod(0o600)
+            scope = release.Scope("nuc", ("tag-nuc-private-core.service",), (root / "private/state",),
+                                  (), (), root, root, startup_control=pin)
+            command = (f"--workspace-entry-auth-file {auth} --workspace-entry-read-only false "
+                       f"--workspace-entry-config {config / 'application-entry.toml'}")
+            prepared = release.owner_web_binding(self.before, scope, command)
+            self.assertNotIn("synthetic", prepared)
+            self.assertEqual(prepared, release.shared_admin_binding(self.before, "owner"))
+            for bad_scope, cmd in [(replace(scope, name="pc"), command),
+                                   (scope, command.replace("false", "true")),
+                                   (scope, command.replace("private", "readonly")),
+                                   (scope, command + " --workspace-entry-auth-file=/other")]:
+                with self.assertRaises(ValueError):
+                    release.owner_web_binding(self.before, bad_scope, cmd)
+            auth.write_text("changed synthetic")
+            with self.assertRaisesRegex(ValueError, "changed"):
+                release.owner_web_binding(self.before, scope, command)
+
 class LearningRegistration(unittest.TestCase):
     def test_preserves_other_settings_and_rejects_duplicate_registration(self):
         import tomllib
