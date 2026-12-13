@@ -1,5 +1,11 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.10
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.10](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.10)，源码为 `1ff109ae48106eb12d4557ffe55db80598d17c4c`。
+- [x] 已核对 Cachix 签名、`bevy-sketch-latest` 与包版本。固定路径为 `/nix/store/jwk2pc4fa666kc13dmmy6g9kd7zxlgwg-bevy-sketch-0.2.10`。
+- [ ] 手动应用 PC 配置后，在窗口标题和 `bevy-sketch --version` 核对 0.2.10。
+
 ### Bevy Sketch Linux 0.2.9
 
 - [x] 固定 liu-bigpc 使用已签名的 0.2.9，主窗口标题显示发行版本。
