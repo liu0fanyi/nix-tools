@@ -1,5 +1,11 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.11
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.11](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.11)，源码为 `1b30c90cd4269d71765e6fed54ef49e29223a118`。本版修复新文字框格式保存、Helix 焦点和图层快捷键。
+- [x] 核对 Cachix 签名、`bevy-sketch-latest` 与发行版本。安装路径为 `/nix/store/i7l7f9rdik2iii6bqrc40yij3glmp3g6-bevy-sketch-0.2.11`。
+- [ ] 手动应用 PC 配置后，在窗口标题和 `bevy-sketch --version` 核对 0.2.11。
+
 ### Bevy Sketch Linux 0.2.10
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.10](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.10)，源码为 `1ff109ae48106eb12d4557ffe55db80598d17c4c`。
