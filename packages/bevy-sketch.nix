@@ -1,13 +1,13 @@
 { pkgs }:
 let
-  packagePath = "/nix/store/i7l7f9rdik2iii6bqrc40yij3glmp3g6-bevy-sketch-0.2.11";
+  packagePath = "/nix/store/ff42cnaw3j3hb0xg65liwplpw59bck32-bevy-sketch-0.2.12";
   cached = builtins.fetchClosure {
     fromStore = "https://liu0fanyi-nix.cachix.org";
     fromPath = packagePath;
     inputAddressed = true;
   };
 in pkgs.symlinkJoin {
-  name = "bevy-sketch-0.2.11";
+  name = "bevy-sketch-0.2.12";
   paths = [ cached ];
   passthru.binaryPath = packagePath;
   meta = {
