@@ -1,10 +1,16 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.13
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.13](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.13)，源码为 `fe7fcb3d666e6ac68587bf1db1e6769745817ae9`。整稿自动保存分批取数，后台压缩。新增输入状态诊断。
+- [x] 已验证 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/mi9ff2kq8b7rb64p96bwwr13b4hk0br9-bevy-sketch-0.2.13`。
+- [ ] 手动应用 PC 配置，核对 0.2.13，实际落笔验收由 Sketch B-034c 与 B-032d-02 跟踪。
+
 ### Bevy Sketch Linux 0.2.12
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.12](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.12)，源码为 `ba958d8a17a40e5658d35713289e8a8edbfb9e00`。本版减少大画稿的内存占用和切页卡顿，修复框选与变换退出后的工具状态。
 - [x] 核对 Cachix 签名、`bevy-sketch-latest` 与发行版本。安装路径为 `/nix/store/ff42cnaw3j3hb0xg65liwplpw59bck32-bevy-sketch-0.2.12`。
-- [ ] 手动应用 PC 配置后，在窗口标题和 `bevy-sketch --version` 核对 0.2.12。
+- [x] 2026-12-21 已核对本机启动路径和命令行版本 0.2.12。
 
 ### Bevy Sketch Linux 0.2.11
 
