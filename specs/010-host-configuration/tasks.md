@@ -1,10 +1,16 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.17
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.17](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.17)，源码为 `8715802429cd522303d20fb64adf4326a182df4a`。画笔、橡皮与套索使用 Web 同款光标和落点。
+- [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/wd86q70c8bp5fcg21flcd0cq16f2cxqf-bevy-sketch-0.2.17`。
+- [ ] 手动应用 PC 配置，核对 0.2.17。实体数位笔与画稿验证由 Sketch 跟踪。
+
 ### Bevy Sketch Linux 0.2.16
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.16](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.16)，源码为 `62843f146e34dd51b2f904243e67ff78b071309d`。整层变换跳过空白区，失败时提示具体原因。
 - [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/zm3rzp85514rqhk2g9n2g3cskgglcw69-bevy-sketch-0.2.16`。
-- [ ] 手动应用 PC 配置，核对 0.2.16。实体数位笔与画稿验证由 Sketch 跟踪。
+- [x] 0.2.16 的安装目标已由 0.2.17 取代，未单独确认本机切换。
 
 ### Bevy Sketch Linux 0.2.15
 
