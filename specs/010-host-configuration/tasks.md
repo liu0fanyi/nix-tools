@@ -1,10 +1,16 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.14
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.14](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.14)，源码为 `678db50490ff5b21e3061d0edd6564082e545cb6`。修复用笔点过界面后鼠标无法绘画，增加输入和变换诊断。
+- [x] 已验证 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/7b1g73a1xvdmj5qhhwjs35gwpiqmqqi4-bevy-sketch-0.2.14`。
+- [ ] 手动应用 PC 配置，核对 0.2.14，笔鼠切换验收由 Sketch B-032d-02d 跟踪。
+
 ### Bevy Sketch Linux 0.2.13
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.13](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.13)，源码为 `fe7fcb3d666e6ac68587bf1db1e6769745817ae9`。整稿自动保存分批取数，后台压缩。新增输入状态诊断。
 - [x] 已验证 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/mi9ff2kq8b7rb64p96bwwr13b4hk0br9-bevy-sketch-0.2.13`。
-- [ ] 手动应用 PC 配置，核对 0.2.13，实际落笔验收由 Sketch B-034c 与 B-032d-02 跟踪。
+- [x] 本机命令行已确认 0.2.13。实际落笔验收仍由 Sketch B-034c 与 B-032d-02d 跟踪。
 
 ### Bevy Sketch Linux 0.2.12
 
