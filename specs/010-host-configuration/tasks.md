@@ -1,10 +1,16 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.18
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.18](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.18)，源码为 `2613d418b342e5401c9091d52fda57c1d3193c98`。默认按层加载，图层面板支持折叠、展开及拖动滚动条。
+- [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/ynnsjv7qxkj12gls0jplish8kqvq2122-bevy-sketch-0.2.18`。
+- [ ] 手动应用 PC 配置，核对 0.2.18。实体数位笔与画稿验证由 Sketch 跟踪。
+
 ### Bevy Sketch Linux 0.2.17
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.17](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.17)，源码为 `8715802429cd522303d20fb64adf4326a182df4a`。画笔、橡皮与套索使用 Web 同款光标和落点。
 - [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/wd86q70c8bp5fcg21flcd0cq16f2cxqf-bevy-sketch-0.2.17`。
-- [ ] 手动应用 PC 配置，核对 0.2.17。实体数位笔与画稿验证由 Sketch 跟踪。
+- [x] 本机命令行已回读 0.2.17，下一次更新目标为 0.2.18。
 
 ### Bevy Sketch Linux 0.2.16
 
