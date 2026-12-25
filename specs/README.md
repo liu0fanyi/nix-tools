@@ -3,7 +3,7 @@
 ## 当前情况
 - [Cmd+D 偶发卡顿已接入 Fuzzel 启动计时，待工作站应用配置和采集下次卡顿。](010-host-configuration/tasks.md#b-004-cmdd-启动器偶发卡顿)
 - [普通 rerun 的原生服务链接冲突已关闭，实机 Home Manager 激活成功。](014-application-entry-boundary/tasks.md#b-003-普通-rerun-的原生服务链接冲突)
-- [Bevy Sketch 0.2.19 已签名发布并固定到 PC 配置，待手动应用。](010-host-configuration/tasks.md#bevy-sketch-linux-0219)
+- [Bevy Sketch 0.2.20 已签名发布并固定到 PC 配置，待手动应用。](010-host-configuration/tasks.md#bevy-sketch-linux-0220)
 - [PC 原生发布修复已生效。旧监听器退出自动启动，宿主就绪校验通过。](014-application-entry-boundary/tasks.md#pc-原生发布的宿主执行与旧监听器依赖)
 - [嘉立创 EDA 4.1.126 已通过桌面启动验收，API Gateway 与 EDA Agent 均已连接。](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5)
 - [Bootvine 0.1.5 已装入工作站第 326 代系统并设为下次启动项，完整系统、Home Manager 和 initrd 均已核对。](010-host-configuration/tasks.md#bootvine-安装2026-11-29)
@@ -54,7 +54,7 @@
 | ID | 日期 | 条目 | 状态 | 下一步 |
 | --- | --- | --- | --- | --- |
 | T-004 | 2026-12-10 | [嘉立创 EDA 4.1.128](010-host-configuration/tasks.md#嘉立创-eda-41128-更新) <!-- progress-id:lceda-pro-41128 --> | Nix 配置已更新，待启用 | 应用后核对桌面启动、原有错误与两套扩展连接。 |
-| T-003 | 2026-12-08 | [Bevy Sketch 的 PC 安装](010-host-configuration/tasks.md#bevy-sketch-linux-0219) <!-- progress-id:bevy-sketch-pc-first-release --> | 待用户应用 | 按日常流程更新 PC，从窗口标题和命令行核对 0.2.19。 |
+| T-003 | 2026-12-08 | [Bevy Sketch 的 PC 安装](010-host-configuration/tasks.md#bevy-sketch-linux-0220) <!-- progress-id:bevy-sketch-pc-first-release --> | 待用户应用 | 按日常流程更新 PC，从窗口标题和命令行核对 0.2.20。 |
 | <span style="opacity:0.68;filter:grayscale(1)">T-001</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[嘉立创 EDA 4.1.126](010-host-configuration/tasks.md#嘉立创-eda-41126-更新阶段-ed5) <!-- progress-id:lceda-pro-41126 --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">桌面已正常打开，实际包与两个扩展连接已核对。</span> |
 | <span style="opacity:0.68;filter:grayscale(1)">T-002</span> | <span style="opacity:0.68;filter:grayscale(1)">2026-12-05</span> | <span style="opacity:0.68;filter:grayscale(1)">[KiCad Happy 的 ngspice 仿真引擎](010-host-configuration/tasks.md#kicad-happy-仿真引擎) <!-- progress-id:kicad-happy-ngspice --></span> | <span style="opacity:0.68;filter:grayscale(1)">已验收</span> | <span style="opacity:0.68;filter:grayscale(1)">用户终端确认 ngspice-45，KiCad Happy 已通过分压样例仿真。</span> |
 

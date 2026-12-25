@@ -1,10 +1,16 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.20
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.20](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.20)，源码为 `774e71109238b73219bcf6e48d52fecd739aa27f`。修复排版彻底删除隐藏画稿时的 HTTP 400。
+- [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/mf83j7cmrlgr0bnbb9zszr9vmfikza83-bevy-sketch-0.2.20`。
+- [ ] 手动应用 PC 配置，核对 0.2.20。仅用临时画稿验证删除。
+
 ### Bevy Sketch Linux 0.2.19
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.19](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.19)，源码为 `df967ebdc2f3acc722373c1ce97fa9ac0e722045`。PC 默认采用较小的显存分配块。
 - [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/zfpqs6hi1m2k9d6m37bq3kgnmxmpaxpx-bevy-sketch-0.2.19`。
-- [ ] 手动应用 PC 配置，核对 0.2.19。显存和切层体验由 Sketch 跟踪。
+- [x] 本机命令行已回读 0.2.19，下一次更新目标为 0.2.20。
 
 ### Bevy Sketch Linux 0.2.18
 
