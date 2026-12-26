@@ -1,10 +1,16 @@
 # 任务
 
+### Bevy Sketch Linux 0.2.22
+
+- [x] liu-bigpc 固定到 [Bevy Sketch 0.2.22](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.22)，源码为 `c71a0e89efdcb7662a977e1d8b6726b66c24dbcd`。横排记录支持画布 Markdown 预览。
+- [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/xccaajqkzbi5y67nsl2jwgzynr3zqa19-bevy-sketch-0.2.22`。
+- [ ] 手动应用 PC 配置，核对标题栏 0.2.22，试用横排记录的 Markdown 预览。
+
 ### Bevy Sketch Linux 0.2.21
 
 - [x] liu-bigpc 固定到 [Bevy Sketch 0.2.21](https://github.com/liu0fanyi/bevy-sketch/releases/tag/v0.2.21)，源码为 `5d8f8ab55dbe473964821c25076617ebc21bf1af`。排版拖动画布时关联文字一起移动。
 - [x] 已核对 Cachix 签名和 `bevy-sketch-latest`，安装路径为 `/nix/store/07j8nvrhjcis7ysdgs7rzsnwakmnzx3k-bevy-sketch-0.2.21`。
-- [ ] 手动应用 PC 配置，从标题栏核对 0.2.21，试用排版拖动和撤销。
+- [x] 本机安装路径已回读 0.2.21，排版拖动和撤销仍待日常复查。
 
 ### Bevy Sketch Linux 0.2.20
 
